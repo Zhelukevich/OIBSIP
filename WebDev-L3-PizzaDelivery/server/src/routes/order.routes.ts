@@ -9,9 +9,9 @@ import { createOrder } from "../services/orders.js";
 export const orderRouter = Router();
 
 const createOrderSchema = z.object({
-  ingredients: z.array(z.object({
-    inventoryItem: objectIdSchema,
-    quantity: z.number().int().positive().default(1),
+  pizzas: z.array(z.object({
+    ingredientIds: z.array(objectIdSchema.transform((id) => id.toLowerCase())).min(4),
+    quantity: z.number().int().positive(),
   })).min(1),
 });
 
@@ -20,9 +20,9 @@ orderRouter.use(requireAuth);
 orderRouter.post("/", requireVerifiedEmail, asyncHandler(async (request: AuthRequest, response) => {
   const parsed = createOrderSchema.safeParse(request.body);
   if (!parsed.success) {
-    throw new HttpError(400, "Choose at least one inventory item", parsed.error.flatten());
+    throw new HttpError(400, "Choose at least one pizza with a complete recipe", parsed.error.flatten());
   }
-  const order = await createOrder(request.user!.id, parsed.data.ingredients);
+  const order = await createOrder(request.user!.id, parsed.data.pizzas);
   response.status(201).json({ order });
 }));
 

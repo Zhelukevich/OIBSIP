@@ -109,6 +109,15 @@ export function App() {
     localStorage.setItem("pizza_user", JSON.stringify(nextUser));
     setUser(nextUser);
   }
+
+  async function refreshSession() {
+    const token = localStorage.getItem("pizza_token");
+    if (!token) return false;
+    const { data } = await api.get<{ user: User }>("/auth/me");
+    if (localStorage.getItem("pizza_token") !== token) return false;
+    onAuth(data.user, token);
+    return data.user.emailVerified;
+  }
   function logout() {
     localStorage.removeItem("pizza_token");
     localStorage.removeItem("pizza_user");
@@ -176,13 +185,14 @@ export function App() {
           <Route path="/build" element={<BuilderPage catalog={catalog} currency={currency} catalogError={catalogError} onRetry={refreshCatalog} canAdd={canAdd} onAdd={(pizza) => changeCart(pizza, 1)} />} />
           <Route path="/checkout" element={<CheckoutPage cart={cart} catalog={catalog} currency={currency} catalogError={catalogError} user={user} onChange={changeCart} onOrdered={onOrdered} onRetry={refreshCatalog} />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" onAuth={onAuth} />} />
+          <Route path="/admin/login" element={<AuthPage key="admin" mode="admin" onAuth={onAuth} />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" onAuth={onAuth} />} />
-          <Route path="/verify-email" element={<VerifyEmailPage signedIn={Boolean(user)} />} />
+          <Route path="/verify-email" element={<VerifyEmailPage signedIn={Boolean(user)} hasCart={cartCount > 0} onRefreshSession={refreshSession} />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage key={location.hash} />} />
           <Route path="/orders" element={user ? <OrdersPage /> : <Navigate to="/login" />} />
           <Route path="/orders/:id" element={user ? <TrackingPage /> : <Navigate to="/login" />} />
-          <Route path="/admin" element={user?.role === "admin" ? <AdminPage /> : <Navigate to={user ? "/" : "/login"} replace />} />
+          <Route path="/admin" element={user?.role === "admin" ? <AdminPage /> : <Navigate to={user ? "/" : "/admin/login"} replace />} />
         </Routes>
       </Suspense>
     </Shell>

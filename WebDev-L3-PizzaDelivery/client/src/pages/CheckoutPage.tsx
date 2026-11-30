@@ -24,15 +24,15 @@ export function CheckoutPage({ cart, catalog, currency, catalogError, user, onCh
   const [error, setError] = useState("");
   const lines = cart.map((line) => ({ ...line, ...describePizza(line.pizza, catalog ?? []) }));
   const total = lines.reduce((sum, line) => sum + line.quantity * line.price, 0);
-  const ingredients = catalog && getCartOrder(cart, catalog);
+  const pizzas = catalog && getCartOrder(cart, catalog);
 
   async function placeOrder() {
-    if (inFlight.current || !ingredients?.length || !user?.emailVerified) return;
+    if (inFlight.current || !pizzas?.length || !user?.emailVerified) return;
     inFlight.current = true;
     setBusy(true);
     setError("");
     try {
-      const { data } = await api.post<{ order: Order }>("/orders", { ingredients });
+      const { data } = await api.post<{ order: Order }>("/orders", { pizzas });
       if (!data.order?._id) throw new Error("Order creation failed");
       onOrdered(cart);
       navigate(`/orders/${data.order._id}`);
@@ -85,7 +85,7 @@ export function CheckoutPage({ cart, catalog, currency, catalogError, user, onCh
             <p className="checkout-next">
               {!user ? "Sign in to continue with this cart." : !user.emailVerified ? "Confirm your email before you pay." : "Review your order, then continue to secure payment."}
             </p>
-            {catalog && !ingredients && <p className="store-notice" role="alert">Some ingredients are out of stock. Adjust your cart to continue.</p>}
+            {catalog && !pizzas && <p className="store-notice" role="alert">Some ingredients are out of stock. Adjust your cart to continue.</p>}
             {!catalog && (catalogError ? (
               <p className="store-notice" role="alert">We couldn’t check availability. <button className="action-link" onClick={onRetry}>Try again</button></p>
             ) : <p role="status">Checking availability…</p>)}
@@ -95,7 +95,7 @@ export function CheckoutPage({ cart, catalog, currency, catalogError, user, onCh
             ) : !user.emailVerified ? (
               <ButtonLink className="w-full" to="/verify-email" state={{ returnTo: "/checkout" }}>Confirm your email <span aria-hidden="true">→</span></ButtonLink>
             ) : (
-              <Button className="w-full" disabled={busy || !ingredients} onClick={placeOrder}>
+              <Button className="w-full" disabled={busy || !pizzas} onClick={placeOrder}>
                 {busy ? "Creating your order…" : "Continue to payment"} <span aria-hidden="true">→</span>
               </Button>
             )}

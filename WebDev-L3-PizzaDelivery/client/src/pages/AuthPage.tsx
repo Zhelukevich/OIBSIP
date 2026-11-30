@@ -21,13 +21,14 @@ const registerSchema = loginSchema.refine(({ name }) => Boolean(name && name.len
 });
 
 export function AuthPage({ mode, onAuth }: {
-  mode: "login" | "register";
+  mode: "login" | "register" | "admin";
   onAuth: (user: User, token: string) => void;
 }) {
   const navigate = useNavigate();
   const location = useLocation();
   const returnTo = location.state?.returnTo === "/checkout" ? "/checkout" : "/";
   const isRegistration = mode === "register";
+  const isAdmin = mode === "admin";
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(isRegistration ? registerSchema : loginSchema),
   });
@@ -47,10 +48,10 @@ export function AuthPage({ mode, onAuth }: {
         return;
       }
 
-      const { data } = await api.post<{ user: User; token: string }>("/auth/login", { email, password });
+      const { data } = await api.post<{ user: User; token: string }>(isAdmin ? "/auth/admin/login" : "/auth/login", { email, password });
       onAuth(data.user, data.token);
       const destination = data.user.emailVerified
-        ? returnTo === "/" && data.user.role === "admin" ? "/admin" : returnTo
+        ? isAdmin || (returnTo === "/" && data.user.role === "admin") ? "/admin" : returnTo
         : "/verify-email";
       navigate(destination, { state: { returnTo } });
     } catch (caught) {
@@ -60,7 +61,7 @@ export function AuthPage({ mode, onAuth }: {
 
   return (
     <AuthLayout
-      title={isRegistration ? "Create your account" : "Welcome back"}
+      title={isAdmin ? "Admin sign in" : isRegistration ? "Create your account" : "Welcome back"}
       backTo={returnTo}
       backLabel={returnTo === "/checkout" ? "Back to your cart" : "Back to menu"}
     >
@@ -68,7 +69,8 @@ export function AuthPage({ mode, onAuth }: {
         <p className="auth-intro" role="status">Password updated. Sign in with your new password.</p>
       )}
       <p className="auth-intro">
-        {isRegistration ? "We’ll send you a link to confirm your email."
+        {isAdmin ? "Sign in to manage orders and inventory."
+          : isRegistration ? "We’ll send you a link to confirm your email."
           : returnTo === "/checkout" ? "Sign in to continue with your order."
           : "Sign in to order pizza and track your orders."}
       </p>
@@ -123,12 +125,17 @@ export function AuthPage({ mode, onAuth }: {
         </Button>
       </form>
 
-      <p className="auth-switch">
+      {!isAdmin && <p className="auth-switch">
         {isRegistration ? "Already have an account?" : "New to Slice?"}{" "}
         <Link className="action-link" to={isRegistration ? "/login" : "/register"} state={{ returnTo }}>
           {isRegistration ? "Sign in" : "Create an account"}
         </Link>
-      </p>
+      </p>}
+      {!isRegistration && (
+        <Link className="action-link" to={isAdmin ? "/login" : "/admin/login"}>
+          {isAdmin ? "Customer sign in" : "Admin sign in"}
+        </Link>
+      )}
     </AuthLayout>
   );
 }

@@ -120,13 +120,17 @@ export function describePizza(pizza: PizzaSelection, catalog: InventoryItem[]) {
 
 export function getCartOrder(lines: CartLine[], catalog: InventoryItem[]) {
   const order = new Map<string, number>();
+  const pizzas: { ingredientIds: string[]; quantity: number }[] = [];
   for (const { pizza, quantity } of lines) {
+    const ingredientIds: string[] = [];
     for (const item of describePizza(pizza, catalog).ingredients) {
       if (!item?.isActive) return null;
       const count = (order.get(item._id) ?? 0) + quantity;
       if (count > item.quantity) return null;
       order.set(item._id, count);
+      ingredientIds.push(item._id);
     }
+    pizzas.push({ ingredientIds, quantity });
   }
-  return [...order].map(([inventoryItem, quantity]) => ({ inventoryItem, quantity }));
+  return pizzas;
 }

@@ -23,7 +23,7 @@ describe("storefront cart", () => {
     const ingredientName = recipe[0].name;
 
     expect(describePizza(pizza, catalog).price).toBe(recipe.length * ingredientPrice);
-    expect(getCartOrder(cart, catalog)).toEqual(recipe.map(({ name }) => ({ inventoryItem: name, quantity: 1 })));
+    expect(getCartOrder(cart, catalog)).toEqual([{ ingredientIds: recipe.map(({ name }) => name), quantity: 1 }]);
     expect(getCartOrder(cart, catalog.map((item) => item.name === ingredientName ? { ...item, quantity: 0 } : item))).toBeNull();
     expect(getCartOrder(cart, catalog.map((item) => item.name === ingredientName ? { ...item, isActive: false } : item))).toBeNull();
   });
@@ -31,12 +31,14 @@ describe("storefront cart", () => {
   it("combines shared stock across menu and custom pizzas in one order", () => {
     const cart: CartLine[] = [
       { pizza: { kind: "menu", id: "classic" }, quantity: 2 },
-      { pizza: { kind: "custom", ingredientIds: ["Thin Crust", "Tomato Basil", "Mozzarella", "Mushroom"] }, quantity: 1 },
+      { pizza: { kind: "custom", ingredientIds: ["Thin Crust", "Tomato Basil", "Mozzarella", "Mushroom", "Olive"] }, quantity: 1 },
     ];
     const catalog = makeCatalog();
     const order = getCartOrder(cart, catalog);
-    expect(order).toContainEqual({ inventoryItem: "Mozzarella", quantity: 3 });
-    expect(order?.reduce((total, { quantity }) => total + quantity, 0)).toBe(12);
+    expect(order).toEqual([
+      { ingredientIds: ["Classic Hand Tossed", "Tomato Basil", "Mozzarella", "Olive"], quantity: 2 },
+      { ingredientIds: ["Thin Crust", "Tomato Basil", "Mozzarella", "Mushroom", "Olive"], quantity: 1 },
+    ]);
 
     const lowStock = catalog.map((item) => item.name === "Mozzarella" ? { ...item, quantity: 2 } : item);
     expect(getCartOrder(cart, lowStock)).toBeNull();

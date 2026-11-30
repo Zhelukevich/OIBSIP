@@ -61,17 +61,28 @@ test("database errors and malformed requests return JSON through the app", async
 
 test("order creation uses the same transaction for stock and the order", async (t) => {
   const { request } = await startApi(t);
-  const ingredientId = new Types.ObjectId();
+  const entries = ["base", "sauce", "cheese", "vegetable", "vegetable", "base"].map((type) => {
+    const _id = new Types.ObjectId();
+    return { _id, id: _id.toString(), type, name: type };
+  });
+  const [base, sauce, cheese, olive, mushroom, otherBase] = entries.map(({ id }) => id);
+  const recipe = [base, sauce, cheese, olive];
   const session = {};
-  const payload = { ingredients: [{ inventoryItem: ingredientId, quantity: 2 }] };
+  const payload = { pizzas: [{ ingredientIds: recipe, quantity: 2 }, { ingredientIds: [...recipe, mushroom], quantity: 1 }] };
   let available = true;
   t.mock.method(User, "exists", async () => ({ _id: ownerId }));
   t.mock.method(mongoose.connection, "transaction", async (callback) => callback(session));
-  t.mock.method(Inventory, "findOneAndUpdate", async (filter, update, options) => {
-    assert.deepEqual(filter, { _id: ingredientId.toString(), quantity: { $gte: 2 }, isActive: true });
-    assert.deepEqual(update, { $inc: { quantity: -2 } });
+  t.mock.method(Inventory, "find", (filter) => ({ session: async (transaction) => {
+    assert.equal(transaction, session);
+    assert.equal(filter.isActive, true);
+    return entries.filter(({ id }) => filter._id.$in.includes(id));
+  } }));
+  const reserve = t.mock.method(Inventory, "findOneAndUpdate", async (filter, update, options) => {
+    const quantity = filter._id === mushroom ? 1 : 3;
+    assert.deepEqual(filter, { _id: filter._id, quantity: { $gte: quantity }, isActive: true });
+    assert.deepEqual(update, { $inc: { quantity: -quantity } });
     assert.equal(options.session, session);
-    return available ? { _id: ingredientId, name: "Thin Crust" } : null;
+    return available ? entries.find(({ id }) => id === filter._id) : null;
   });
   const save = t.mock.method(Order, "create", async ([fields], options) => {
     assert.equal(options.session, session);
@@ -79,13 +90,19 @@ test("order creation uses the same transaction for stock and the order", async (
   });
 
   const token = signToken({ id: ownerId, role: "user" });
-  const create = () => request("/orders", jsonRequest("POST", token, payload));
+  const create = (body = payload) => request("/orders", jsonRequest("POST", token, body));
+  for (const ingredientIds of [[base, sauce, olive, mushroom], [base, base.toUpperCase(), sauce, cheese, olive], [base, sauce, cheese, olive, otherBase]]) {
+    assert.equal((await create({ pizzas: [{ ingredientIds, quantity: 1 }] })).status, 400);
+  }
+  assert.equal((await create({ pizzas: [{ ingredientIds: recipe, quantity: 0 }] })).status, 400);
+  assert.equal(reserve.mock.callCount(), 0);
   const response = await create();
   assert.equal(response.status, 201);
   const { order } = await response.json();
-  assert.equal(order.total, 6);
+  assert.equal(order.total, 39);
   assert.equal(order.status, "AWAITING_PAYMENT");
-  assert.equal(order.ingredients[0].name, "Thin Crust");
+  assert.deepEqual(order.ingredients.map(({ inventoryItem, quantity }) => [inventoryItem, quantity]),
+    [...recipe.map((id) => [id, 3]), [mushroom, 1]]);
 
   available = false;
   assert.equal((await create()).status, 409);

@@ -2,7 +2,7 @@ import bcrypt from "bcryptjs";
 import { createHash, randomBytes } from "node:crypto";
 import { getAdminEmail, getClientUrl } from "../config.js";
 import { HttpError, isDuplicateKey, logFailure } from "../middleware/errors.js";
-import { User } from "../models/User.js";
+import { User, type UserDocument } from "../models/User.js";
 import { canSendEmail, sendEmail } from "./email.js";
 import { createEmailVerification, hashVerificationToken, sendVerificationEmail } from "./emailVerification.js";
 import { signToken } from "./tokens.js";
@@ -36,14 +36,24 @@ export async function registerAccount({ name, email, password }: { name: string;
   }
 }
 
-export async function login(email: string, password: string) {
+function accountDetails(user: Pick<UserDocument, "_id" | "name" | "email" | "role" | "emailVerified">) {
+  return { id: user._id.toString(), name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified };
+}
+
+export async function getAccount(userId: string) {
+  const user = await User.findById(userId);
+  if (!user) throw new HttpError(401, "Authentication required");
+  return accountDetails(user);
+}
+
+export async function login(email: string, password: string, adminOnly = false) {
   const user = await User.findOne({ email }).select("+passwordHash");
-  if (!user || !(await user.comparePassword(password))) {
+  if (!user || !(await user.comparePassword(password)) || (adminOnly && user.role !== "admin")) {
     throw new HttpError(401, "Invalid email or password");
   }
   return {
     token: signToken({ id: user._id.toString(), role: user.role }),
-    user: { id: user._id, name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified },
+    user: accountDetails(user),
   };
 }
 

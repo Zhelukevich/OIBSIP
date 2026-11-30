@@ -11,11 +11,15 @@ type RegistrationNotice = {
   returnTo?: string;
 };
 
-export function VerifyEmailPage({ signedIn }: { signedIn: boolean }) {
+export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
+  signedIn: boolean;
+  hasCart: boolean;
+  onRefreshSession: () => Promise<boolean>;
+}) {
   const location = useLocation();
   const navigate = useNavigate();
   const registration = location.state as RegistrationNotice | null;
-  const returnTo = registration?.returnTo === "/checkout" ? "/checkout" : "/";
+  const returnTo = registration?.returnTo === "/checkout" || (!registration?.returnTo && signedIn && hasCart) ? "/checkout" : "/";
   const token = new URLSearchParams(location.hash.slice(1)).get("token");
   const [verificationUrl, setVerificationUrl] = useState(registration?.verificationUrl);
   const [verified, setVerified] = useState(false);
@@ -30,7 +34,8 @@ export function VerifyEmailPage({ signedIn }: { signedIn: boolean }) {
       if (token) {
         await api.post("/auth/verify-email", { token });
         setVerified(true);
-        navigate("/verify-email", { replace: true, state: { returnTo: registration?.returnTo } });
+        navigate("/verify-email", { replace: true, state: { returnTo } });
+        if (signedIn && await onRefreshSession()) navigate(returnTo, { replace: true });
       } else {
         const { data } = await api.post<{ verificationUrl?: string }>("/auth/resend-verification");
         setVerificationUrl(data.verificationUrl);

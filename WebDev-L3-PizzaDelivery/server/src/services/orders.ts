@@ -15,11 +15,34 @@ export function reservationCutoff(now = Date.now()) {
   return new Date(now - reservationDurationMs);
 }
 
-export async function createOrder(userId: string, ingredients: { inventoryItem: string; quantity: number }[]) {
+type PizzaLine = { ingredientIds: string[]; quantity: number };
+
+export async function createOrder(userId: string, pizzas: PizzaLine[]) {
   return mongoose.connection.transaction(async (session) => {
-    const resolved = [];
+    const ingredientIds = [...new Set(pizzas.flatMap((pizza) => pizza.ingredientIds))];
+    const items = await Inventory.find({ _id: { $in: ingredientIds }, isActive: true }).session(session);
+    if (items.length !== ingredientIds.length) {
+      throw new HttpError(409, "One or more selected ingredients are unavailable");
+    }
+    const types = new Map(items.map((item) => [item.id, item.type]));
+    const ingredients = new Map<string, number>();
     let total = 0;
-    for (const { inventoryItem, quantity } of ingredients) {
+    for (const { ingredientIds, quantity } of pizzas) {
+      const recipe = ingredientIds.map((id) => types.get(id));
+      if (new Set(ingredientIds).size !== ingredientIds.length ||
+        ["base", "sauce", "cheese"].some((type) => recipe.filter((entry) => entry === type).length !== 1) ||
+        !recipe.includes("vegetable")) {
+        throw new HttpError(400, "Each pizza needs one base, one sauce, one cheese, and at least one distinct vegetable");
+      }
+      for (const id of ingredientIds) {
+        ingredients.set(id, (ingredients.get(id) ?? 0) + quantity);
+      }
+      total += quantity * ingredientIds.length * ingredientPrice;
+    }
+    if (!Number.isSafeInteger(total * 100)) throw new HttpError(400, "Order total is too large");
+
+    const resolved = [];
+    for (const [inventoryItem, quantity] of ingredients) {
       const item = await Inventory.findOneAndUpdate(
         { _id: inventoryItem, quantity: { $gte: quantity }, isActive: true },
         { $inc: { quantity: -quantity } },
@@ -29,7 +52,6 @@ export async function createOrder(userId: string, ingredients: { inventoryItem: 
         throw new HttpError(409, "One or more selected ingredients are unavailable");
       }
       resolved.push({ inventoryItem: item._id, name: item.name, quantity });
-      total += quantity * ingredientPrice;
     }
     const [order] = await Order.create([{
       user: userId,

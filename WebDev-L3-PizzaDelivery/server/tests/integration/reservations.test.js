@@ -25,6 +25,14 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
   await Promise.all([Inventory.init(), Order.init()]);
   const user = new Types.ObjectId().toString();
 
+  async function pizzaWith(item, quantity, otherItems = []) {
+    const ingredients = [...otherItems, item];
+    const missingTypes = ["base", "sauce", "cheese", "vegetable"].filter((type) =>
+      !ingredients.some((ingredient) => ingredient.type === type));
+    const extras = await Inventory.create(missingTypes.map((type) => ({ type, name: `${item.name} ${type}`, quantity: 20 })));
+    return { ingredientIds: [...ingredients, ...extras].map(({ id }) => id), quantity };
+  }
+
   async function expire(order, razorpayOrderId) {
     await Order.collection.updateOne({ _id: order._id }, {
       $set: { createdAt: new Date(reservationCutoff().getTime() - 1000), razorpayOrderId: razorpayOrderId ?? null },
@@ -35,14 +43,14 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
   await t.test("the last item is reserved once and a retry releases it once", async () => {
     const item = await Inventory.create({ type: "base", name: "Thin", quantity: 1 });
     const other = await Inventory.create({ type: "sauce", name: "Tomato", quantity: 5 });
-    const ingredient = { inventoryItem: item.id, quantity: 1 };
-    const results = await Promise.allSettled([createOrder(user, [ingredient]), createOrder(user, [ingredient])]);
+    const pizza = await pizzaWith(item, 1, [other]);
+    const results = await Promise.allSettled([createOrder(user, [pizza]), createOrder(user, [pizza])]);
     assert.equal(results.filter(({ status }) => status === "fulfilled").length, 1);
     assert.equal(results.find(({ status }) => status === "rejected").reason.status, 409);
     assert.equal((await Inventory.findById(item.id)).quantity, 0);
 
-    await assert.rejects(createOrder(user, [{ inventoryItem: other.id, quantity: 1 }, ingredient]), { status: 409 });
-    assert.equal((await Inventory.findById(other.id)).quantity, 5);
+    await assert.rejects(createOrder(user, [pizza]), { status: 409 });
+    assert.equal((await Inventory.findById(other.id)).quantity, 4);
 
     const order = await expire(results.find(({ status }) => status === "fulfilled").value);
     const releases = await Promise.all([
@@ -51,6 +59,7 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
     ]);
     assert.equal(releases.filter(Boolean).length, 1);
     assert.equal((await Inventory.findById(item.id)).quantity, 1);
+    assert.equal((await Inventory.findById(other.id)).quantity, 5);
     assert.deepEqual((await Order.findById(order.id)).statusHistory.map(({ status }) => status), [
       "AWAITING_PAYMENT", "PAYMENT_FAILED",
     ]);
@@ -66,15 +75,15 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
       });
     }
     const item = await Inventory.create({ type: "cheese", name: "Mozzarella", quantity: 8 });
-    const ingredient = { inventoryItem: item.id, quantity: 2 };
-    const unpaid = await expire(await createOrder(user, [ingredient, ingredient]), "order_unpaid");
-    const paid = await expire(await createOrder(user, [ingredient]), "order_paid");
-    const active = await createOrder(user, [ingredient]);
+    const pizza = await pizzaWith(item, 2);
+    const unpaid = await expire(await createOrder(user, [pizza, pizza]), "order_unpaid");
+    const paid = await expire(await createOrder(user, [pizza]), "order_paid");
+    const active = await createOrder(user, [pizza]);
     assert.equal((await Inventory.findById(item.id)).quantity, 0);
 
-    const captured = { id: "pay_captured", order_id: "order_paid", status: "captured", amount: 600,
+    const captured = { id: "pay_captured", order_id: "order_paid", status: "captured", amount: 2400,
       currency: "USD", amount_refunded: 0 };
-    const late = { ...captured, id: "pay_late", order_id: "order_unpaid", amount: 1200 };
+    const late = { ...captured, id: "pay_late", order_id: "order_unpaid", amount: 4800 };
     const refunds = [];
     const originalFetch = globalThis.fetch;
     t.mock.method(globalThis, "fetch", async (url, options) => {
@@ -121,7 +130,7 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
     assert.equal(refunds.length, 0);
     const deliveries = await Promise.all([send(body), send(body)]);
     assert.deepEqual(deliveries.map(({ status }) => status), [204, 204]);
-    assert.deepEqual(refunds, Array(2).fill({ key: "expired_pay_late", receipt: "expired_pay_late", amount: 1200 }));
+    assert.deepEqual(refunds, Array(2).fill({ key: "expired_pay_late", receipt: "expired_pay_late", amount: 4800 }));
     assert.equal((await Inventory.findById(item.id)).quantity, 4);
     assert.equal((await Order.findById(unpaid.id)).status, "PAYMENT_FAILED");
 
@@ -149,9 +158,9 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
     });
 
     const item = await Inventory.create({ type: "sauce", name: "PayU Tomato", quantity: 4 });
-    const ingredient = { inventoryItem: item.id, quantity: 1 };
-    const paid = await createOrder(user, [ingredient]);
-    const unpaid = await createOrder(user, [ingredient]);
+    const pizza = await pizzaWith(item, 1);
+    const paid = await createOrder(user, [pizza]);
+    const unpaid = await createOrder(user, [pizza]);
     const originalFetch = globalThis.fetch;
     const remoteOrders = new Map();
     const sandbox = "https://secure.snd.payu.com";
@@ -197,7 +206,7 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
     remote.status = "COMPLETED";
     remote.totalAmount = "1";
     assert.equal((await post("verify", paid.id)).status, 502);
-    remote.totalAmount = "300";
+    remote.totalAmount = "1200";
     const confirmations = await Promise.all([post("verify", paid.id), post("verify", paid.id)]);
     for (const response of confirmations) {
       const { order } = await response.json();
