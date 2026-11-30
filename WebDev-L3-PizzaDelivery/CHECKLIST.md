@@ -18,7 +18,7 @@ Build a production-grade, full-stack pizza ordering and inventory management pla
 
 ## ✅ Feature Checklist
 
-Audit on 2026-11-27. Checked items have a complete implementation for the checklist requirement in the repository. Unchecked items include any remaining work. Local verification results and development priorities are in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
+Updated on 2026-11-30. Checked items have a complete implementation for the checklist requirement in the repository. Local verification results are in the [implementation plan](docs/IMPLEMENTATION_PLAN.md).
 
 ### 👤 User Side
 - [x] User registration with email verification. The flow includes expiring links and a resend action. [Auth routes](server/src/routes/auth.routes.ts)
@@ -31,13 +31,14 @@ Audit on 2026-11-27. Checked items have a complete implementation for the checkl
   - [x] **Step 3:** Choose a cheese type.
   - [x] **Step 4:** Choose vegetables *(multiple select)*.
 - [x] Order summary page before payment. The order details page shows the ingredients and total before opening checkout. [Tracking page](client/src/pages/TrackingPage.tsx)
+- [x] Server-side recipe validation. Each pizza requires one base, one sauce, one cheese, and at least one distinct vegetable. The server combines quantities across pizzas when reserving stock. [Order service](server/src/services/orders.ts)
 - [x] Verify checkout end to end in PayU Europe Sandbox. On 2026-11-30, the mTransfer simulator completed a browser checkout and the server confirmed the payment once. A separate sandbox check verified cancellation and stock release at expiry. [Payment routes](server/src/routes/payment.routes.ts)
 - [x] Real-time order status display on user dashboard (`Order Received` → `In Kitchen` → `Sent to Delivery`). The order details page updates via Socket.IO and polling. The orders list refreshes every 15 seconds after each request completes. [Orders list](client/src/pages/OrdersPage.tsx), [tracking page](client/src/pages/TrackingPage.tsx)
 
 ---
 
 ### 🛡️ Admin Side
-- [x] Admin accounts are seeded separately, public registration creates customer accounts, and admin routes check the role. Customers and administrators sign in through the shared login page and endpoint. [Server](server/src/server.ts), [app](client/src/App.tsx)
+- [x] Admin accounts are seeded separately, public registration creates customer accounts, and admin routes check the role. The admin sign-in page uses a dedicated role-checked endpoint. [Server](server/src/server.ts), [app](client/src/App.tsx)
 - [x] Inventory dashboard showing current stock of **pizza bases**, **sauces**, **cheeses**, and **vegetables**. [Admin page](client/src/pages/AdminPage.tsx)
 - [x] Stock automatically decremented after each order. Order creation reserves stock in a transaction. Failed or abandoned payments release reserved stock after 15 minutes. [Order service](server/src/services/orders.ts), [reservation job](server/src/jobs/reservations.ts)
 - [x] Manual stock update capability for each inventory item. [Admin page](client/src/pages/AdminPage.tsx), [admin routes](server/src/routes/admin.routes.ts)

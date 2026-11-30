@@ -72,6 +72,7 @@ test("registration sends an expiring link that can be used only once, then check
   t.mock.method(User, "findOne", (filter) => ({
     select: async () => account.email === filter.email ? account : null,
   }));
+  t.mock.method(User, "findById", async (id) => id === account.id ? account : null);
   const request = await startApi(t);
 
   const registration = await request("/auth/register", { body: credentials });
@@ -92,6 +93,8 @@ test("registration sends an expiring link that can be used only once, then check
   const { token, user } = await login.json();
   assert.equal(user.role, "user");
   assert.equal(user.emailVerified, false);
+  assert.equal((await request("/auth/me")).status, 401);
+  assert.equal((await request("/auth/admin/login", { body: credentials })).status, 401);
   assert.equal((await request("/orders", { body: {} })).status, 401);
   assert.equal((await request("/orders", { body: {}, token })).status, 403);
   assert.equal((await request("/admin/inventory")).status, 401);
@@ -108,6 +111,9 @@ test("registration sends an expiring link that can be used only once, then check
   assert.deepEqual(attempts.map((attempt) => attempt.status).sort(), [200, 400]);
   assert.equal(account.emailVerificationTokenHash, undefined);
   assert.equal(account.emailVerificationExpires, undefined);
+  const session = await request("/auth/me", { token });
+  assert.equal(session.headers.get("cache-control"), "no-store");
+  assert.deepEqual(await session.json(), { user: { ...user, emailVerified: true } });
   assert.equal((await request("/orders", { body: {}, token })).status, 400);
 });
 
@@ -163,7 +169,7 @@ test("only development exposes a verification link when SMTP is absent", async (
   assert.equal(transport.mock.callCount(), 0);
 });
 
-test("administrator email is reserved for seeding and the seeded account uses the shared login", async (t) => {
+test("administrator email is reserved for seeding and the seeded account can use both login routes", async (t) => {
   const password = "seeded-admin-password";
   const email = "admin@example.test";
   setEnvironment(t, { ADMIN_EMAIL: " ADMIN@example.test ", ADMIN_PASSWORD: password });
@@ -193,7 +199,8 @@ test("administrator email is reserved for seeding and the seeded account uses th
   assert.equal(account.passwordHash, initialHash);
 
   assert.equal((await request("/auth/login", { body: { email, password: credentials.password } })).status, 401);
-  const login = await request("/auth/login", { body: { email: email.toUpperCase(), password } });
+  assert.equal((await request("/auth/login", { body: { email, password } })).status, 200);
+  const login = await request("/auth/admin/login", { body: { email: email.toUpperCase(), password } });
   assert.equal(login.status, 200);
   const { token, user } = await login.json();
   assert.equal(user.role, "admin");
