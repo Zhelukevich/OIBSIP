@@ -4,10 +4,11 @@ import { Button, ButtonLink } from "../components/Button";
 import { PageContainer } from "../components/PageContainer";
 import { describePizza, formatPrice, getCartOrder, menu } from "../storefront";
 import type { CartLine, PizzaSelection } from "../storefront";
-import type { InventoryItem } from "../types";
+import type { Currency, InventoryItem } from "../types";
 
-export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onRetry }: {
+export function StorefrontPage({ catalog, currency, cart, canAdd, onAdd, catalogError, onRetry }: {
   catalog: InventoryItem[] | null;
+  currency: Currency;
   cart: CartLine[];
   canAdd: (pizza: PizzaSelection) => boolean;
   onAdd: (pizza: PizzaSelection) => void;
@@ -77,7 +78,7 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
                 <p>{item.details}</p>
                 <div className="pizza-card__action">
                   <div className="pizza-card__price">
-                    <strong>{formatPrice(item.price)}</strong>
+                    <strong>{formatPrice(item.price, currency)}</strong>
                     {quantity > 0 && <span key={quantity}>{quantity} in cart</span>}
                   </div>
                   <Button disabled={!addable} onClick={() => onAdd(pizza)} aria-label={addable ? `Add ${item.name} to cart` : undefined}>
@@ -120,7 +121,7 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
               </ul>
               <div className="pizza-card__action">
                 <div className="pizza-card__price">
-                  <strong>{formatPrice(detail.item.price)}</strong>
+                  <strong>{formatPrice(detail.item.price, currency)}</strong>
                   <span role="status">{detail.quantity > 0 && `${detail.quantity} in cart`}</span>
                 </div>
                 <Button disabled={!detail.addable} onClick={() => onAdd(detail.pizza)}>

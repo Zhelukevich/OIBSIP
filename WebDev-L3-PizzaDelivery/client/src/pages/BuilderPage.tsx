@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { formatPrice, ingredientPrice } from "../storefront";
 import type { PizzaSelection } from "../storefront";
-import type { InventoryItem } from "../types";
+import type { Currency, InventoryItem } from "../types";
 import { Button } from "../components/Button";
 import { PageContainer } from "../components/PageContainer";
 import { PizzaPreview } from "../features/builder/PizzaPreview";
@@ -15,8 +15,9 @@ const steps = [
   { type: "vegetable", label: "Toppings", title: "Pick your vegetables", hint: "Choose at least one topping. You can mix and match." },
 ] as const;
 
-export function BuilderPage({ catalog, catalogError, onRetry, canAdd, onAdd }: {
+export function BuilderPage({ catalog, currency, catalogError, onRetry, canAdd, onAdd }: {
   catalog: InventoryItem[] | null;
+  currency: Currency;
   catalogError: boolean;
   onRetry: () => void;
   canAdd: (pizza: PizzaSelection) => boolean;
@@ -50,7 +51,7 @@ export function BuilderPage({ catalog, catalogError, onRetry, canAdd, onAdd }: {
   const currentChoices = selected[active.type];
   const options = [...ingredients.values()].filter(({ type }) => type === active.type);
   const unavailable = ingredientIds.some((id) => (ingredients.get(id)?.quantity ?? 0) < 1);
-  const total = formatPrice(ingredientIds.length * ingredientPrice);
+  const total = formatPrice(ingredientIds.length * ingredientPrice, currency);
 
   useEffect(() => {
     if (hasNavigated) heading.current?.focus();
@@ -141,7 +142,7 @@ export function BuilderPage({ catalog, catalogError, onRetry, canAdd, onAdd }: {
                       onChange={() => choose(item._id)}
                     />
                     <strong>{item.name}</strong>
-                    <span>{soldOut ? "Sold out" : `+${formatPrice(ingredientPrice)}`}</span>
+                    <span>{soldOut ? "Sold out" : `+${formatPrice(ingredientPrice, currency)}`}</span>
                   </label>
                 );
               })}

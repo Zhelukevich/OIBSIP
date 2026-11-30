@@ -1,5 +1,5 @@
 export type Role = "user" | "admin";
-export type Currency = "USD" | "INR";
+export type Currency = "USD" | "INR" | "PLN";
 
 export interface User {
   id: string;
@@ -24,6 +24,7 @@ export interface Order {
   ingredients: Array<{ inventoryItem: string; name: string; quantity: number }>;
   total: number;
   currency?: Currency;
+  payuCheckout?: { orderId?: string };
   status: string;
   statusHistory: Array<{ status: string; changedAt: string }>;
   createdAt: string;

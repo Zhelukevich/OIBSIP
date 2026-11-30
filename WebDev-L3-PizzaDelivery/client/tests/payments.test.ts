@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../src/services/api";
-import { openPayment, verifyPayment, type PaymentResponse } from "../src/services/payments";
+import { openPayment, openPayuPayment, verifyPayment, verifyPayuPayment, type PaymentResponse } from "../src/services/payments";
 
 const payment: PaymentResponse = {
   razorpay_payment_id: "payment-id",
@@ -14,6 +14,24 @@ afterEach(() => {
 });
 
 describe("payment checkout", () => {
+  it("opens the PayU sandbox and checks the result with only the app order ID", async () => {
+    const redirectUrl = "https://merch-prod.snd.payu.com/checkout/test";
+    const assign = vi.fn();
+    vi.stubGlobal("window", { location: { assign } });
+    const order = { _id: "order-id", status: "RECEIVED" };
+    const post = vi.spyOn(api, "post")
+      .mockResolvedValueOnce({ data: { redirectUrl } })
+      .mockResolvedValueOnce({ data: { order } });
+    const signal = new AbortController().signal;
+
+    await openPayuPayment("order-id", signal);
+    expect(assign).toHaveBeenCalledWith(redirectUrl);
+    await expect(verifyPayuPayment("order-id", signal)).resolves.toEqual(order);
+    expect(post.mock.calls).toEqual([
+      ["/payments/payu/create", { orderId: "order-id" }, { signal }],
+      ["/payments/payu/verify", { orderId: "order-id" }, { signal }],
+    ]);
+  });
   it.each(["success", "dismissal"] as const)("waits for checkout %s before settling", async (outcome) => {
     type Options = ConstructorParameters<NonNullable<Window["Razorpay"]>>[0];
     const open = vi.fn();

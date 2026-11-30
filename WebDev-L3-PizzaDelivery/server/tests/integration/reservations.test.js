@@ -9,6 +9,7 @@ import { Inventory } from "../../dist/models/Inventory.js";
 import { Order } from "../../dist/models/Order.js";
 import { createOrder, releaseExpiredReservation, reservationCutoff } from "../../dist/services/orders.js";
 import { reconcileExpiredReservation } from "../../dist/services/payments.js";
+import { signToken } from "../../dist/services/tokens.js";
 
 const mongoUri = process.env.TEST_MONGODB_URI;
 
@@ -137,5 +138,78 @@ test("reservation lifecycle on a MongoDB replica set", { skip: !mongoUri }, asyn
     assert.deepEqual(finalOrder.statusHistory.map(({ status }) => status), ["AWAITING_PAYMENT", finalStatus]);
     assert.equal((await Inventory.findById(item.id)).quantity, release ? 6 : 4);
     assert.equal(refunds.filter(({ key }) => key === "expired_pay_race").length, release ? 1 : 0);
+  });
+
+  await t.test("PayU verifies payment once and cancels unpaid orders before releasing stock", async (t) => {
+    const previous = process.env.PAYMENT_PROVIDER;
+    process.env.PAYMENT_PROVIDER = "payu-sandbox";
+    t.after(() => {
+      if (previous === undefined) delete process.env.PAYMENT_PROVIDER;
+      else process.env.PAYMENT_PROVIDER = previous;
+    });
+
+    const item = await Inventory.create({ type: "sauce", name: "PayU Tomato", quantity: 4 });
+    const ingredient = { inventoryItem: item.id, quantity: 1 };
+    const paid = await createOrder(user, [ingredient]);
+    const unpaid = await createOrder(user, [ingredient]);
+    const originalFetch = globalThis.fetch;
+    const remoteOrders = new Map();
+    const sandbox = "https://secure.snd.payu.com";
+    const checkoutOrigin = "https://merch-prod.snd.payu.com";
+    t.mock.method(globalThis, "fetch", async (url, options) => {
+      if (!url.startsWith(sandbox)) return originalFetch(url, options);
+      if (url.endsWith("/authorize")) return Response.json({ access_token: "test-token", expires_in: 3600 });
+      if (options.method === "POST") {
+        const { extOrderId, merchantPosId, totalAmount, currencyCode } = JSON.parse(options.body);
+        const orderId = `payu-order-${remoteOrders.size + 1}`;
+        remoteOrders.set(orderId, { orderId, extOrderId, merchantPosId, totalAmount, currencyCode, status: "NEW" });
+        return Response.json({ orderId, redirectUri: `${checkoutOrigin}/pay/${orderId}`, status: { statusCode: "SUCCESS" } }, { status: 302 });
+      }
+      const remote = remoteOrders.get(url.split("/").pop());
+      assert.ok(remote);
+      if (options.method === "DELETE") {
+        assert.equal((await Inventory.findById(item.id)).quantity, 2);
+        remote.status = "CANCELED";
+        return Response.json({ status: { statusCode: "SUCCESS" } });
+      }
+      return Response.json({ orders: [remote] });
+    });
+
+    const app = createApp();
+    const events = [];
+    app.set("io", { to: () => ({ emit: (_event, payload) => events.push(payload.status) }) });
+    const server = app.listen(0, "127.0.0.1");
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    await once(server, "listening");
+    const post = (action, orderId, viewer = user) => fetch(`http://127.0.0.1:${server.address().port}/api/payments/payu/${action}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${signToken({ id: viewer, role: "user" })}` },
+      body: JSON.stringify({ orderId }),
+    });
+
+    assert.equal(paid.currency, "PLN");
+    assert.equal((await post("create", paid.id, new Types.ObjectId().toString())).status, 404);
+    const checkout = await (await post("create", paid.id)).json();
+    assert.equal(checkout.redirectUrl, `${checkoutOrigin}/pay/payu-order-1`);
+    assert.deepEqual(await (await post("create", paid.id)).json(), checkout);
+    assert.equal((await (await post("verify", paid.id)).json()).order.status, "AWAITING_PAYMENT");
+    const remote = remoteOrders.get("payu-order-1");
+    remote.status = "COMPLETED";
+    remote.totalAmount = "1";
+    assert.equal((await post("verify", paid.id)).status, 502);
+    remote.totalAmount = "300";
+    const confirmations = await Promise.all([post("verify", paid.id), post("verify", paid.id)]);
+    for (const response of confirmations) {
+      const { order } = await response.json();
+      assert.deepEqual(order.statusHistory.map(({ status }) => status), ["AWAITING_PAYMENT", "RECEIVED"]);
+    }
+    assert.deepEqual(events, ["RECEIVED"]);
+    assert.equal((await Inventory.findById(item.id)).quantity, 2);
+
+    assert.equal((await post("create", unpaid.id)).status, 200);
+    const expired = await expire(unpaid);
+    assert.equal((await reconcileExpiredReservation(expired, reservationCutoff())).status, "PAYMENT_FAILED");
+    assert.equal(remoteOrders.get("payu-order-2").status, "CANCELED");
+    assert.equal((await Inventory.findById(item.id)).quantity, 3);
   });
 });

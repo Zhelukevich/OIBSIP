@@ -12,7 +12,7 @@ Build a production-grade, full-stack pizza ordering and inventory management pla
 | **Frontend** | React.js |
 | **Backend** | Node.js + Express.js |
 | **Database** | MongoDB |
-| **Payment** | Razorpay *(test mode)* |
+| **Payment** | PayU Europe Sandbox, Razorpay *(test mode)* |
 
 ---
 
@@ -31,7 +31,7 @@ Audit on 2026-11-27. Checked items have a complete implementation for the checkl
   - [x] **Step 3:** Choose a cheese type.
   - [x] **Step 4:** Choose vegetables *(multiple select)*.
 - [x] Order summary page before payment. The order details page shows the ingredients and total before opening checkout. [Tracking page](client/src/pages/TrackingPage.tsx)
-- [ ] Razorpay checkout integration *(test mode — clicking "Success" confirms the order)*. Retries reuse the stored Razorpay order, and signature verification updates the order once. Verify the test-mode flow. [Payment routes](server/src/routes/payment.routes.ts)
+- [x] Verify checkout end to end in PayU Europe Sandbox. On 2026-11-30, the mTransfer simulator completed a browser checkout and the server confirmed the payment once. A separate sandbox check verified cancellation and stock release at expiry. [Payment routes](server/src/routes/payment.routes.ts)
 - [x] Real-time order status display on user dashboard (`Order Received` → `In Kitchen` → `Sent to Delivery`). The order details page updates via Socket.IO and polling. The orders list refreshes every 15 seconds after each request completes. [Orders list](client/src/pages/OrdersPage.tsx), [tracking page](client/src/pages/TrackingPage.tsx)
 
 ---

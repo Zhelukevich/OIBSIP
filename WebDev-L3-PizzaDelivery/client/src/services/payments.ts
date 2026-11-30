@@ -1,6 +1,17 @@
 import { api } from "./api";
 import type { Currency, Order } from "../types";
 
+export async function openPayuPayment(orderId: string, signal: AbortSignal) {
+  const { data } = await api.post<{ redirectUrl: string }>("/payments/payu/create", { orderId }, { signal });
+  signal.throwIfAborted();
+  window.location.assign(data.redirectUrl);
+}
+
+export async function verifyPayuPayment(orderId: string, signal: AbortSignal) {
+  const { data } = await api.post<{ order: Order }>("/payments/payu/verify", { orderId }, { signal });
+  return data.order;
+}
+
 export type PaymentResponse = {
   razorpay_payment_id: string;
   razorpay_order_id: string;

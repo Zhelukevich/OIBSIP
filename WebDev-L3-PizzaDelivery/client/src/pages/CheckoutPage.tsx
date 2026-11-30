@@ -3,14 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { api, apiErrorMessage } from "../services/api";
 import { describePizza, formatPrice, getCartOrder, pizzaKey, updateCart } from "../storefront";
 import type { CartLine, PizzaSelection } from "../storefront";
-import type { InventoryItem, Order, User } from "../types";
+import type { Currency, InventoryItem, Order, User } from "../types";
 import { BagIcon } from "../components/BagIcon";
 import { Button, ButtonLink } from "../components/Button";
 import { PageContainer } from "../components/PageContainer";
 
-export function CheckoutPage({ cart, catalog, catalogError, user, onChange, onOrdered, onRetry }: {
+export function CheckoutPage({ cart, catalog, currency, catalogError, user, onChange, onOrdered, onRetry }: {
   cart: CartLine[];
   catalog: InventoryItem[] | null;
+  currency: Currency;
   catalogError: boolean;
   user: User | null;
   onChange: (pizza: PizzaSelection, amount: number) => void;
@@ -72,7 +73,7 @@ export function CheckoutPage({ cart, catalog, catalogError, user, onChange, onOr
                       <span>{line.quantity}</span>
                       <button disabled={busy || !catalog || !getCartOrder(updateCart(cart, line.pizza, 1), catalog)} onClick={() => onChange(line.pizza, 1)} aria-label={`Increase ${line.name} quantity`}>+</button>
                     </div>
-                    <strong>{formatPrice(line.quantity * line.price)}</strong>
+                    <strong>{formatPrice(line.quantity * line.price, currency)}</strong>
                   </div>
                 </div>
               </li>
@@ -80,7 +81,7 @@ export function CheckoutPage({ cart, catalog, catalogError, user, onChange, onOr
           </ul>
           <section className="checkout-summary counter-panel" aria-labelledby="summary-title">
             <h2 id="summary-title">Order summary</h2>
-            <p className="checkout-total"><span>Total</span><strong>{formatPrice(total)}</strong></p>
+            <p className="checkout-total"><span>Total</span><strong>{formatPrice(total, currency)}</strong></p>
             <p className="checkout-next">
               {!user ? "Sign in to continue with this cart." : !user.emailVerified ? "Confirm your email before you pay." : "Review your order, then continue to secure payment."}
             </p>

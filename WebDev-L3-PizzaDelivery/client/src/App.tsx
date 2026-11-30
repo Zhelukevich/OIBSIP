@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Link, matchPath, NavLink, Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { api } from "./services/api";
-import type { InventoryItem, User } from "./types";
+import type { Currency, InventoryItem, User } from "./types";
 import { BuilderPage } from "./pages/BuilderPage";
 import { CheckoutPage } from "./pages/CheckoutPage";
 import { StorefrontPage } from "./pages/StorefrontPage";
@@ -96,6 +96,7 @@ export function App() {
   const location = useLocation();
   const [cart, setCart] = useState(readCart);
   const [catalog, setCatalog] = useState<InventoryItem[] | null>(null);
+  const [currency, setCurrency] = useState<Currency>("USD");
   const [catalogError, setCatalogError] = useState(false);
   const [catalogRevision, setCatalogRevision] = useState(0);
   const [user, setUser] = useState<User | null>(() => {
@@ -131,10 +132,13 @@ export function App() {
     setCatalog(null);
     setCatalogError(false);
     const controller = new AbortController();
-    api.get<{ items: InventoryItem[] }>("/catalog", { signal: controller.signal })
+    api.get<{ items: InventoryItem[]; currency?: Currency }>("/catalog", { signal: controller.signal })
       .then(({ data }) => {
         if (!Array.isArray(data.items)) throw new Error("Invalid catalog");
-        if (!controller.signal.aborted) setCatalog(data.items);
+        if (!controller.signal.aborted) {
+          setCurrency(data.currency ?? "USD");
+          setCatalog(data.items);
+        }
       })
       .catch(() => {
         if (!controller.signal.aborted) setCatalogError(true);
@@ -168,9 +172,9 @@ export function App() {
     <Shell user={user} cartCount={cartCount} onLogout={logout}>
       <Suspense fallback={<PageContainer className="py-8"><p role="status">Loading page…</p></PageContainer>}>
         <Routes>
-          <Route path="/" element={<StorefrontPage cart={cart} catalog={catalog} catalogError={catalogError} onRetry={refreshCatalog} canAdd={canAdd} onAdd={(pizza) => changeCart(pizza, 1)} />} />
-          <Route path="/build" element={<BuilderPage catalog={catalog} catalogError={catalogError} onRetry={refreshCatalog} canAdd={canAdd} onAdd={(pizza) => changeCart(pizza, 1)} />} />
-          <Route path="/checkout" element={<CheckoutPage cart={cart} catalog={catalog} catalogError={catalogError} user={user} onChange={changeCart} onOrdered={onOrdered} onRetry={refreshCatalog} />} />
+          <Route path="/" element={<StorefrontPage cart={cart} catalog={catalog} currency={currency} catalogError={catalogError} onRetry={refreshCatalog} canAdd={canAdd} onAdd={(pizza) => changeCart(pizza, 1)} />} />
+          <Route path="/build" element={<BuilderPage catalog={catalog} currency={currency} catalogError={catalogError} onRetry={refreshCatalog} canAdd={canAdd} onAdd={(pizza) => changeCart(pizza, 1)} />} />
+          <Route path="/checkout" element={<CheckoutPage cart={cart} catalog={catalog} currency={currency} catalogError={catalogError} user={user} onChange={changeCart} onOrdered={onOrdered} onRetry={refreshCatalog} />} />
           <Route path="/login" element={<AuthPage key="login" mode="login" onAuth={onAuth} />} />
           <Route path="/register" element={<AuthPage key="register" mode="register" onAuth={onAuth} />} />
           <Route path="/verify-email" element={<VerifyEmailPage signedIn={Boolean(user)} />} />

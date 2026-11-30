@@ -4,6 +4,7 @@ import { z } from "zod";
 import { HttpError, logFailure } from "../middleware/errors.js";
 import { Order } from "../models/Order.js";
 import { releaseExpiredReservation, reservationCutoff } from "./orders.js";
+import { reconcilePayuReservation } from "./payu.js";
 
 type Payment = {
   razorpayPaymentId: string;
@@ -56,6 +57,7 @@ export async function createCheckout(orderId: string, userId: string) {
   const filter = { _id: orderId, user: userId };
   const order = await Order.findOne(filter);
   if (!order) throw new HttpError(404, "Order not found");
+  if (order.currency === "PLN") throw new HttpError(409, "This order uses PayU sandbox");
   if (order.status !== "AWAITING_PAYMENT") throw new HttpError(409, "Order is not awaiting payment");
   if (order.createdAt <= reservationCutoff()) throw new HttpError(409, "Order reservation has expired");
   const keyId = process.env.RAZORPAY_KEY_ID;
@@ -158,6 +160,7 @@ async function recordCapturedPayment(order: StoredOrder, payment: CapturedPaymen
 }
 
 export async function reconcileExpiredReservation(order: StoredOrder, cutoff: Date) {
+  if (order.payuCheckout?.orderId) return reconcilePayuReservation(order, cutoff, order.payuCheckout.orderId);
   if (order.razorpayOrderId) {
     const response = await razorpayRequest(`orders/${encodeURIComponent(order.razorpayOrderId)}/payments`);
     const { items } = z.object({

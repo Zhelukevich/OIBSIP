@@ -8,6 +8,10 @@ export function getClientUrl() {
   return process.env.CLIENT_URL?.trim() || developmentClientUrl;
 }
 
+export function getCheckoutCurrency() {
+  return process.env.PAYMENT_PROVIDER === "payu-sandbox" ? "PLN" : "USD";
+}
+
 export function getAdminEmail() {
   return process.env.ADMIN_EMAIL?.trim().toLowerCase();
 }

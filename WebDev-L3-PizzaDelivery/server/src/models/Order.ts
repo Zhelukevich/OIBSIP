@@ -23,7 +23,7 @@ const orderSchema = new Schema(
       },
     ],
     total: { type: Number, required: true, min: 0 },
-    currency: { type: String, enum: ["USD", "INR"] },
+    currency: { type: String, enum: ["USD", "INR", "PLN"] },
     status: { type: String, enum: orderStatuses, default: "AWAITING_PAYMENT", index: true },
     statusHistory: [
       {
@@ -33,6 +33,11 @@ const orderSchema = new Schema(
     ],
     razorpayOrderId: { type: String },
     razorpayPaymentId: { type: String },
+    payuCheckout: {
+      orderId: String,
+      externalOrderId: String,
+      redirectUrl: { type: String, select: false },
+    },
   },
   { timestamps: true },
 );

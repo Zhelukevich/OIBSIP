@@ -1,10 +1,15 @@
 import mongoose, { type Types } from "mongoose";
+import { getCheckoutCurrency } from "../config.js";
 import { HttpError } from "../middleware/errors.js";
 import { Inventory } from "../models/Inventory.js";
 import { Order, type OrderStatus } from "../models/Order.js";
 
 const ingredientPrice = 3;
 const reservationDurationMs = 15 * 60 * 1000;
+
+export function reservationExpiresAt(createdAt: Date) {
+  return createdAt.getTime() + reservationDurationMs;
+}
 
 export function reservationCutoff(now = Date.now()) {
   return new Date(now - reservationDurationMs);
@@ -30,7 +35,7 @@ export async function createOrder(userId: string, ingredients: { inventoryItem: 
       user: userId,
       ingredients: resolved,
       total,
-      currency: "USD",
+      currency: getCheckoutCurrency(),
       status: "AWAITING_PAYMENT",
       statusHistory: [{ status: "AWAITING_PAYMENT" }],
     }], { session });
@@ -42,6 +47,7 @@ export async function releaseExpiredReservation(
   orderId: Types.ObjectId,
   razorpayOrderId: string | null | undefined,
   cutoff: Date,
+  payuOrderId?: string,
 ) {
   return mongoose.connection.transaction(async (session) => {
     const order = await Order.findOneAndUpdate({
@@ -50,6 +56,7 @@ export async function releaseExpiredReservation(
       createdAt: { $lte: cutoff },
       razorpayOrderId: razorpayOrderId ?? null,
       razorpayPaymentId: null,
+      "payuCheckout.orderId": payuOrderId ?? null,
     }, {
       $set: { status: "PAYMENT_FAILED" },
       $push: { statusHistory: { status: "PAYMENT_FAILED", changedAt: new Date() } },

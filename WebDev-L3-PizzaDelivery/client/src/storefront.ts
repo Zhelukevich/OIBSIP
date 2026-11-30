@@ -4,6 +4,7 @@ export const ingredientPrice = 3;
 const cartKey = "slice_cart";
 const money = {
   USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
+  PLN: new Intl.NumberFormat("en-US", { style: "currency", currency: "PLN", currencyDisplay: "code" }),
   INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
 };
 

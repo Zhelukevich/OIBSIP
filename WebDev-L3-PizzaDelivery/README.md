@@ -59,7 +59,15 @@ if (!(Test-Path server/.env.development)) {
 
 Start the local MongoDB replica set using [the Docker guide](docs/DOCKER.md). Run `npm run dev:server` and `npm run dev:client` in separate terminals. Open `http://localhost:5173`. Vite forwards `/api` and `/socket.io` to Express on port `5000`, so keep `CLIENT_URL=http://localhost:5173` and `PORT=5000` with the default Vite settings.
 
-Use Razorpay test keys for local checkout and Mailpit for local email. Leaving `SMTP_HOST` empty enables the local email-verification link described below.
+Use Mailpit for local email. Leaving `SMTP_HOST` empty enables the local email-verification link described below.
+
+### Test checkout with PayU Europe
+
+Set `PAYMENT_PROVIDER=payu-sandbox` in `server/.env.development` and restart Express. The development template already selects this mode. New orders and the storefront use PLN. The app uses PayU's public sandbox POS, so no account or merchant keys are needed.
+
+Place an order and choose **Pay with PayU (test)**. In the [sandbox](https://developers.payu.com/europe/docs/testing/sandbox/), choose **Bank transfer → mTransfer** and enter a test email such as `pizza.test@example.com`. In the simulator, select **Positive authorization**, then **Continue** to return to order tracking. The server checks the payment status directly with PayU. Unpaid orders expire after 15 minutes. The expiry job confirms cancellation with PayU before releasing stock. For testing the full refund API, PayU recommends a separate sandbox account.
+
+Existing USD and INR orders continue to use the Razorpay flow. To create new Razorpay orders, omit `PAYMENT_PROVIDER` and configure Razorpay test keys.
 
 ## Production configuration
 
