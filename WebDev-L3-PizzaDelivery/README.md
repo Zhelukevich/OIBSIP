@@ -82,6 +82,19 @@ Run `npm run build`, publish `client/dist` as static files, and start Express wi
 
 After deployment, check `/api/health` from the public frontend origin. Register a test customer, confirm their email, complete a sandbox payment, and verify that a status change from the admin dashboard reaches the customer's tracking page. The public staging check remains pending.
 
+### Render staging
+
+Create a Node Web Service with `WebDev-L3-PizzaDelivery` as the root directory. Express serves the Vite build, API, and Socket.IO from the same origin when `SERVE_CLIENT=true`.
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build` |
+| Start command | `CLIENT_URL="$RENDER_EXTERNAL_URL" npm start` |
+| Health check path | `/api/health` |
+| Environment | `NODE_VERSION=22`, `SERVE_CLIENT=true`, `PAYMENT_PROVIDER=payu-sandbox` |
+
+Set `MONGODB_URI` and `JWT_SECRET` in the service environment. In Atlas, allow the service's outbound IP ranges and use a database user with `readWrite` access to the staging database. For email on Render Free, set the SMTP variables for a provider that supports port `2525`. To enable the admin dashboard, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the service.
+
 ### Razorpay Test Mode
 
 To test Razorpay on a deployed instance, omit `PAYMENT_PROVIDER` and supply `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for Test Mode.

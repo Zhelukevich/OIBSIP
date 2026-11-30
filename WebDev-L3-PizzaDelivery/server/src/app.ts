@@ -1,3 +1,4 @@
+import { extname } from "node:path";
 import cors from "cors";
 import express from "express";
 import mongoose from "mongoose";
@@ -9,7 +10,7 @@ import { catalogRouter } from "./routes/catalog.routes.js";
 import { orderRouter } from "./routes/order.routes.js";
 import { paymentRouter, paymentWebhook } from "./routes/payment.routes.js";
 
-export function createApp(clientOrigin = new URL(getClientUrl()).origin) {
+export function createApp(clientOrigin = new URL(getClientUrl()).origin, clientDist?: string) {
   const app = express();
   app.disable("x-powered-by");
   app.use(cors({ origin: clientOrigin, credentials: true }));
@@ -24,6 +25,19 @@ export function createApp(clientOrigin = new URL(getClientUrl()).origin) {
   app.use("/api/orders", orderRouter);
   app.use("/api/admin", adminRouter);
   app.use("/api/payments", paymentRouter);
+  if (clientDist) {
+    const clientRouter = express.Router();
+    clientRouter.use(express.static(clientDist));
+    clientRouter.get("*", (request, response, next) => {
+      if (extname(request.path) || !request.accepts("html")) return next();
+      response.sendFile("index.html", { root: clientDist });
+    });
+    app.use((request, response, next) => {
+      if (request.path === "/api" || request.path.startsWith("/api/") ||
+        request.path === "/socket.io" || request.path.startsWith("/socket.io/")) return next();
+      clientRouter(request, response, next);
+    });
+  }
   app.use((_request, response) => {
     response.status(404).json({ message: "Route not found" });
   });

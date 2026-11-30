@@ -1,6 +1,7 @@
 import "./env.js";
 import { once } from "node:events";
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { ConfigurationError, getServerConfig } from "./config.js";
@@ -20,7 +21,10 @@ async function start() {
   await seedAdministrator();
   await seedInventory();
 
-  const app = createApp(clientOrigin);
+  const clientDist = process.env.SERVE_CLIENT === "true"
+    ? fileURLToPath(new URL("../../client/dist/", import.meta.url))
+    : undefined;
+  const app = createApp(clientOrigin, clientDist);
   const httpServer = createServer(app);
   const io = attachOrderSockets(httpServer, app, clientOrigin);
   const listening = once(httpServer, "listening");
