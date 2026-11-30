@@ -5,3 +5,8 @@ startup_timeout_sec = 60
 
 [mcp_servers.context7]
 url = "https://mcp.context7.com/mcp"
+
+[mcp_servers.refero]
+enabled = true
+url = "https://api.refero.design/mcp"
+bearer_token_env_var = "REFERO_MCP_TOKEN"

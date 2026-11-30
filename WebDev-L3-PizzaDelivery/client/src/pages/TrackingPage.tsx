@@ -121,7 +121,7 @@ function TrackingOrder({ id }: { id: string }) {
 
   if (!order) {
     return (
-      <PageContainer width="reading" className="py-8">
+      <PageContainer width="reading" className="order-page">
         <Link className="action-link" to="/orders">← My orders</Link>
         <h1 className="counter-title">Track your order</h1>
         {loadError ? (
@@ -137,7 +137,7 @@ function TrackingOrder({ id }: { id: string }) {
   const currentIndex = statusSteps.findIndex(({ id }) => id === order.status);
 
   return (
-    <PageContainer width="reading" className="py-8">
+    <PageContainer width="reading" className="order-page">
       <Link className="action-link" to="/orders">← My orders</Link>
       <h1 className="counter-title">Order #{order._id.slice(-6)}</h1>
       <p className="mb-4 text-muted">Total <strong className="text-ink">{formatPrice(order.total, order.currency ?? "INR")}</strong></p>
@@ -154,18 +154,19 @@ function TrackingOrder({ id }: { id: string }) {
       )}
       {loadError && <p className="mb-4 text-danger" role="alert">{loadError}</p>}
       {order.status === "CANCELLED" && <p className="mb-4 font-bold text-danger">Order cancelled</p>}
-      <ol className="counter-panel p-5" aria-label="Order progress">
-        {statusSteps.map(({ id, label }, index) => (
-          <li className="relative flex items-center gap-4 pb-6 last:pb-0" key={id} aria-current={index === currentIndex ? "step" : undefined}>
-            {index < statusSteps.length - 1 && <span className={`absolute left-[11px] top-6 bottom-0 w-0.5 ${index < currentIndex ? "bg-action" : "bg-line"}`} />}
-            <span className={`relative z-10 h-6 w-6 rounded-full border-4 ${index <= currentIndex ? "border-action bg-surface" : "border-line bg-surface"}`} />
-            <div>
+      <section className="counter-panel order-progress" aria-labelledby="order-progress-title">
+        <h2 id="order-progress-title">Order progress</h2>
+        <ol className="order-progress__steps">
+          {statusSteps.map(({ id, label }, index) => (
+            <li className="order-progress__step" key={id} aria-current={index === currentIndex ? "step" : undefined}
+              data-complete={index < currentIndex ? "" : undefined}>
+              <span className="order-progress__marker" aria-hidden="true">{index < currentIndex ? "✓" : ""}</span>
               <strong>{label}</strong>
-              {index === currentIndex && <span className="ml-3 text-sm text-action">Current</span>}
-            </div>
-          </li>
-        ))}
-      </ol>
+              {index === currentIndex && <span className="order-status">Current stage</span>}
+            </li>
+          ))}
+        </ol>
+      </section>
       <section className="counter-panel mt-5 p-5">
         <h2 className="mb-3 font-bold">Ingredients</h2>
         {order.ingredients.map((ingredient, index) => (

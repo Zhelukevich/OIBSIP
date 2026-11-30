@@ -22,6 +22,10 @@
   --color-olive: #3e5737;
   --color-olive-soft: #e5ead8;
   --color-danger: #912a20;
+  --color-oven: #94251b;
+  --color-oven-ink: #4c1911;
+  --color-oven-light: #fff2dc;
+  --color-oven-muted: #ffdcba;
 
   --font-sans: "Inter Variable", Inter, Manrope, "DM Sans", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Bricolage Grotesque", "Inter Variable", Inter, system-ui, sans-serif;

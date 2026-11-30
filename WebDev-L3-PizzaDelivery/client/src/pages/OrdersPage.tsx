@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "../components/Button";
+import { Button, ButtonLink } from "../components/Button";
 import { PageContainer } from "../components/PageContainer";
 import { api } from "../services/api";
 import { formatPrice } from "../storefront";
@@ -23,18 +23,26 @@ export function OrderHistory({ state, onRetry }: { state: OrdersState; onRetry: 
       </div>
     );
   }
-  if (!state.orders.length) return <p className="counter-panel p-5 text-muted">No orders yet.</p>;
+  if (!state.orders.length) {
+    return (
+      <div className="counter-panel order-empty">
+        <p>No orders yet.</p>
+        <ButtonLink to="/#menu">Browse pizzas <span aria-hidden="true">→</span></ButtonLink>
+      </div>
+    );
+  }
 
   return (
-    <ul className="grid gap-4" aria-label="Your orders">
+    <ul className="order-list" aria-label="Your orders">
       {state.orders.map((order) => (
         <li key={order._id}>
-          <Link to={`/orders/${order._id}`} className="counter-panel block p-5 hover:border-action">
-            <div className="flex flex-wrap justify-between gap-2">
+          <Link to={`/orders/${order._id}`} className="order-card counter-panel">
+            <div>
               <strong>Order #{order._id.slice(-6)}</strong>
-              <span className="rounded-inputs bg-olive-soft px-2 py-1 text-sm font-bold text-olive">{order.status.replaceAll("_", " ")}</span>
+              <p>{formatPrice(order.total, order.currency ?? "INR")}</p>
             </div>
-            <div className="mt-2 text-sm text-muted">{formatPrice(order.total, order.currency ?? "INR")}</div>
+            <span className="order-status" data-status={order.status}>{order.status.replaceAll("_", " ")}</span>
+            <span className="order-card__arrow" aria-hidden="true">↗</span>
           </Link>
         </li>
       ))}
@@ -77,7 +85,7 @@ export function OrdersPage() {
   }
 
   return (
-    <PageContainer width="reading" className="py-8">
+    <PageContainer width="reading" className="order-page">
       <h1 className="counter-title">My orders</h1>
       <OrderHistory state={state} onRetry={retry} />
     </PageContainer>

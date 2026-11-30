@@ -27,7 +27,8 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
     const action = addable ? "Add to cart" : available ? "Cart limit" : catalog ? "Sold out" : catalogError ? "Unavailable" : "Checking…";
     return { pizza, item, recipe, available, addable, quantity, action };
   });
-  const visible = availableOnly && catalog ? products.filter(({ available }) => available) : products;
+  const filterActive = availableOnly && Boolean(catalog);
+  const visible = filterActive ? products.filter(({ available }) => available) : products;
   const detail = products.find(({ pizza }) => pizza.id === selectedId);
 
   useEffect(() => {
@@ -40,7 +41,7 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
         <div className="store-hero__content">
           <h1 id="hero-title">Good pizza.<br /><em>Great night.</em></h1>
           <p>Hand-tossed crusts, generous toppings, and a pizza worth staying in for.</p>
-          <ButtonLink to="/#menu">Explore the menu <span aria-hidden="true">↓</span></ButtonLink>
+          <ButtonLink variant="inverse" to="/#menu">Explore the menu <span aria-hidden="true">↓</span></ButtonLink>
         </div>
         <picture className="store-hero__photo">
           <source media="(max-width: 600px)" srcSet="/pizza/hero-mobile.webp" />
@@ -54,8 +55,8 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
           <Link className="action-link" to="/build">Build your own <span aria-hidden="true">↗</span></Link>
         </div>
         <div className="store-filters" role="group" aria-label="Filter pizzas">
-          <Button variant="filter" aria-pressed={!availableOnly} onClick={() => setAvailableOnly(false)}>All pizzas</Button>
-          <Button variant="filter" disabled={!catalog} aria-pressed={availableOnly} onClick={() => setAvailableOnly(true)}>Available now</Button>
+          <Button variant="filter" aria-pressed={!filterActive} onClick={() => setAvailableOnly(false)}>All pizzas</Button>
+          <Button variant="filter" disabled={!catalog} aria-pressed={filterActive} onClick={() => setAvailableOnly(true)}>Available now</Button>
         </div>
         {catalogError && <p className="store-notice" role="alert">We couldn’t check ingredient availability. <button className="action-link" onClick={onRetry}>Try again</button></p>}
         <p className="sr-only" role="status">{catalog ? `${visible.length} ${visible.length === 1 ? "pizza" : "pizzas"} shown` : !catalogError && "Checking pizza availability…"}</p>
@@ -79,7 +80,7 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
                     <strong>{formatPrice(item.price)}</strong>
                     {quantity > 0 && <span key={quantity}>{quantity} in cart</span>}
                   </div>
-                  <Button variant="outline" disabled={!addable} onClick={() => onAdd(pizza)} aria-label={addable ? `Add ${item.name} to cart` : undefined}>
+                  <Button disabled={!addable} onClick={() => onAdd(pizza)} aria-label={addable ? `Add ${item.name} to cart` : undefined}>
                     {action}{addable && <span aria-hidden="true">+</span>}
                   </Button>
                 </div>
@@ -94,7 +95,7 @@ export function StorefrontPage({ catalog, cart, canAdd, onAdd, catalogError, onR
           <h2>Make it yours.</h2>
           <p>Pick your crust, sauce, cheese, and toppings.</p>
         </div>
-        <ButtonLink to="/build">Build your own <span aria-hidden="true">↗</span></ButtonLink>
+        <ButtonLink variant="inverse" to="/build">Build your own <span aria-hidden="true">↗</span></ButtonLink>
       </aside>
 
       {detail && (

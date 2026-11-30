@@ -47,7 +47,10 @@ export function CheckoutPage({ cart, catalog, catalogError, user, onChange, onOr
   return (
     <PageContainer className="checkout">
       <Link className="action-link" to="/#menu"><span aria-hidden="true">←</span> Back to menu</Link>
-      <h1 className="counter-title">Your cart</h1>
+      <div className="checkout-heading">
+        <h1 className="counter-title">Your cart</h1>
+        {lines.length > 0 && <p>{lines.reduce((count, line) => count + line.quantity, 0)} in cart</p>}
+      </div>
       {!lines.length ? (
         <section className="checkout-empty counter-panel">
           <BagIcon />

@@ -20,8 +20,13 @@ describe("order history", () => {
   });
 
   it("shows an empty message after a successful empty response", () => {
-    const html = renderToStaticMarkup(<OrderHistory state={{ status: "loaded", orders: [] }} onRetry={vi.fn()} />);
+    const html = renderToStaticMarkup(
+      <StaticRouter location="/orders">
+        <OrderHistory state={{ status: "loaded", orders: [] }} onRetry={vi.fn()} />
+      </StaticRouter>,
+    );
     expect(html).toContain("No orders yet.");
+    expect(html).toContain('href="/#menu"');
   });
 
   it("links each loaded order to its tracking page", () => {

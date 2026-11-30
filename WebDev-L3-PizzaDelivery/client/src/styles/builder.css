@@ -1,17 +1,17 @@
-.builder { padding-block: 28px 64px; }
+.builder { padding-block: clamp(22px, 4vw, 46px) 64px; }
 .builder-heading { margin-bottom: 22px; }
 .builder-heading h1 { margin-block-end: 8px; }
 .builder-heading p, .builder-step-heading p { color: var(--color-muted); }
 
 .builder-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.7fr) minmax(265px, 1fr);
-  grid-template-areas: "steps recipe";
+  grid-template-columns: minmax(265px, 1fr) minmax(0, 1.7fr);
+  grid-template-areas: "recipe steps";
   align-items: start;
   gap: 22px;
 }
 
-.builder-panel { grid-area: steps; padding: clamp(14px, 3vw, 30px); }
+.builder-panel { grid-area: steps; padding: clamp(14px, 3vw, 30px); border-top: 6px solid var(--color-oven); }
 
 .builder-steps {
   display: grid;
@@ -48,8 +48,8 @@
   font-size: .75rem;
 }
 
-.builder-steps button[aria-current="step"] { background: var(--color-surface); color: var(--color-action); }
-.builder-steps button[aria-current="step"] span { background: var(--color-action); color: white; }
+.builder-steps button[aria-current="step"] { background: var(--color-oven); color: var(--color-oven-light); }
+.builder-steps button[aria-current="step"] span { background: var(--color-oven-light); color: var(--color-oven-ink); }
 .builder-steps button:hover:not(:disabled, [aria-current]) { background: var(--color-action-soft); }
 
 .builder-step-heading { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
@@ -87,9 +87,15 @@
   position: sticky;
   top: var(--header-offset);
   grid-area: recipe;
-  padding: 8px clamp(14px, 2.5vw, 24px);
-  border-top: 4px solid var(--color-olive);
+  padding: 12px clamp(14px, 2.5vw, 24px);
+  border-color: var(--color-oven-ink);
+  background: var(--color-oven-ink);
+  color: var(--color-oven-light);
 }
+
+.builder-summary :focus-visible { outline-color: var(--color-oven-light); }
+.builder-summary .pizza-preview, .builder-summary dl > div { border-color: var(--color-oven-muted); }
+.builder-summary .pizza-preview figcaption, .builder-summary dt { color: var(--color-oven-muted); }
 
 .pizza-preview {
   padding-block: 4px 12px;
@@ -101,6 +107,14 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 10px;
+}
+
+.pizza-preview__controls button { border-color: var(--color-oven-muted); color: var(--color-oven-light); }
+.pizza-preview__controls button:hover { border-color: var(--color-oven-light); background: var(--color-oven); }
+.pizza-preview__controls button[aria-pressed="true"] {
+  border-color: var(--color-oven-light);
+  background: var(--color-oven-light);
+  color: var(--color-oven-ink);
 }
 
 .pizza-preview__photo img,
@@ -233,12 +247,11 @@
   font: 750 1.3rem/1.1 var(--font-display);
 }
 
-.builder-summary summary strong { margin-inline-start: auto; color: var(--color-olive); font-size: 1.15rem; }
-.builder-summary summary::after { color: var(--color-olive); content: "+" / ""; }
+.builder-summary summary strong { margin-inline-start: auto; color: var(--color-oven-light); font-size: 1.3rem; }
+.builder-summary summary::after { color: var(--color-oven-muted); content: "+" / ""; }
 .builder-summary details[open] summary::after { content: "−" / ""; }
 .builder-summary dl { font-size: .9rem; }
 .builder-summary dl > div { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 12px; border-top: 1px solid var(--color-line); padding-block: 9px; }
-.builder-summary dt { color: var(--color-muted); }
 .builder-summary dd { font-weight: 650; }
 
 @media (max-width: 780px) {
