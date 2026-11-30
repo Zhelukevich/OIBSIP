@@ -32,7 +32,7 @@ Updated on 2026-11-30. Checked items have a complete implementation for the chec
   - [x] **Step 4:** Choose vegetables *(multiple select)*.
 - [x] Order summary page before payment. The order details page shows the ingredients and total before opening checkout. [Tracking page](client/src/pages/TrackingPage.tsx)
 - [x] Server-side recipe validation. Each pizza requires one base, one sauce, one cheese, and at least one distinct vegetable. The server combines quantities across pizzas when reserving stock. [Order service](server/src/services/orders.ts)
-- [x] Verify checkout end to end in PayU Europe Sandbox. On 2026-11-30, the mTransfer simulator completed a browser checkout and the server confirmed the payment once. A separate sandbox check verified cancellation and stock release at expiry. [Payment routes](server/src/routes/payment.routes.ts)
+- [x] Verify checkout end to end in PayU Europe Sandbox. On 2026-11-30, the mTransfer simulator completed a PLN 27.00 checkout with a menu pizza and a custom pizza. The server confirmed the payment once. A separate sandbox order verified cancellation and stock release after the full 15-minute reservation. [Payment routes](server/src/routes/payment.routes.ts)
 - [x] Real-time order status display on user dashboard (`Order Received` → `In Kitchen` → `Sent to Delivery`). The order details page updates via Socket.IO and polling. The orders list refreshes every 15 seconds after each request completes. [Orders list](client/src/pages/OrdersPage.tsx), [tracking page](client/src/pages/TrackingPage.tsx)
 
 ---
