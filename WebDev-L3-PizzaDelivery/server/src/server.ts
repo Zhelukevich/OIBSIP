@@ -1,6 +1,8 @@
 import "./env.js";
 import { once } from "node:events";
+import { access } from "node:fs/promises";
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import mongoose from "mongoose";
 import { createApp } from "./app.js";
 import { ConfigurationError, getServerConfig } from "./config.js";
@@ -15,12 +17,21 @@ import { seedAdministrator, seedInventory } from "./services/seed.js";
 
 async function start() {
   const { port, clientOrigin, mongoUri } = getServerConfig();
+  const clientBuild = new URL("../../client/dist/", import.meta.url);
+  const serveClient = process.env.SERVE_CLIENT === "true";
+  if (serveClient) {
+    try {
+      await access(new URL("index.html", clientBuild));
+    } catch {
+      throw new ConfigurationError("Build the frontend with npm run build before enabling SERVE_CLIENT");
+    }
+  }
   await mongoose.connect(mongoUri);
   await Promise.all([User.init(), Inventory.init(), Order.init()]);
   await seedAdministrator();
   await seedInventory();
 
-  const app = createApp(clientOrigin);
+  const app = createApp(clientOrigin, serveClient ? fileURLToPath(clientBuild) : undefined);
   const httpServer = createServer(app);
   const io = attachOrderSockets(httpServer, app, clientOrigin);
   const listening = once(httpServer, "listening");

@@ -82,6 +82,22 @@ Run `npm run build`, publish `client/dist` as static files, and start Express wi
 
 After deployment, check `/api/health` from the public frontend origin. Register a test customer, confirm their email, complete a sandbox payment, and verify that a status change from the admin dashboard reaches the customer's tracking page. The public staging check remains pending.
 
+### Render Free Web Service
+
+Create a Node Web Service from the GitHub repository. Use one service for the frontend, API, and Socket.IO.
+
+| Render setting | Value |
+| --- | --- |
+| Root Directory | `WebDev-L3-PizzaDelivery` |
+| Build Command | `npm ci --prefix client --include=dev && npm ci --prefix server --include=dev && npm run build` |
+| Start Command | `npm start` |
+| Health Check Path | `/api/health` |
+| Instance Type | `Free` |
+
+Set `NODE_VERSION=22`, `SERVE_CLIENT=true`, and `CLIENT_URL` to the service's HTTPS `onrender.com` origin. Leave `PORT` to Render and keep `VITE_SOCKET_ORIGIN` unset so the browser uses the same origin. Add the staging database, JWT secret, admin credentials, and `PAYMENT_PROVIDER=payu-sandbox` in the service's environment settings.
+
+For email, use an SMTP relay that supports port `2525`, such as Brevo. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, and `EMAIL_FROM` to the relay settings. Render Free blocks the standard SMTP ports used by Gmail. Render also sleeps after 15 minutes of inactivity. Expired reservations are reconciled when the server starts again, and hourly inventory alerts run while the server is awake. [Render Free limits](https://render.com/docs/free)
+
 ### Razorpay Test Mode
 
 To test Razorpay on a deployed instance, omit `PAYMENT_PROVIDER` and supply `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` for Test Mode.
