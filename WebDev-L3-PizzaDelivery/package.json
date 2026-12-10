@@ -1,17 +1,24 @@
 {
   "name": "pizza-delivery-full-stack",
   "private": true,
+  "packageManager": "npm@11.12.1",
+  "workspaces": [
+    "client",
+    "server"
+  ],
   "scripts": {
-    "dev": "npm --prefix server run dev",
-    "dev:client": "npm --prefix client run dev",
-    "dev:server": "npm --prefix server run dev",
-    "start": "npm --prefix server start",
-    "build": "npm --prefix client run build && npm --prefix server run build",
-    "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
-    "test": "npm --prefix server test",
-    "test:client": "npm --prefix client test -- --run",
-    "test:e2e": "npm --prefix client run test:e2e",
+    "dev": "turbo run dev --env-mode=loose",
+    "dev:client": "npm run dev --workspace client",
+    "dev:server": "npm run dev --workspace server",
+    "start": "npm start --workspace server",
+    "build": "turbo run build",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm test --workspace server",
+    "test:client": "npm test --workspace client -- --run",
+    "test:e2e": "npm run test:e2e --workspace client",
     "check": "npm run build && npm test && npm run test:client"
+  },
+  "devDependencies": {
+    "turbo": "2.11.14"
   }
 }
-

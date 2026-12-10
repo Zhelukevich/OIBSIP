@@ -36,14 +36,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: |
-            WebDev-L3-PizzaDelivery/client/package-lock.json
-            WebDev-L3-PizzaDelivery/server/package-lock.json
+          cache-dependency-path: WebDev-L3-PizzaDelivery/package-lock.json
 
       - name: Install dependencies
-        run: |
-          npm ci --prefix client
-          npm ci --prefix server
+        run: npm ci
 
       - name: Start MongoDB replica set
         run: |
@@ -58,7 +54,7 @@ jobs:
         run: npm run check
 
       - name: Install Chromium
-        run: npm exec --prefix client -- playwright install --with-deps chromium
+        run: npm exec --workspace client -- playwright install --with-deps chromium
 
       - name: Run browser smoke tests
         run: npm run test:e2e

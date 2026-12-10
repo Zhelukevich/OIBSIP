@@ -19,8 +19,7 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 Use Node.js 22, npm, and Docker. From the Pizza Delivery project directory, install dependencies and create the local configuration if `server/.env.development` is missing.
 
 ```powershell
-npm ci --prefix client
-npm ci --prefix server
+npm ci
 if (!(Test-Path server/.env.development)) {
   Copy-Item .env.development.example server/.env.development
 }
@@ -28,7 +27,9 @@ if (!(Test-Path server/.env.development)) {
 
 Start the local MongoDB replica set using [the Docker guide](docs/server/DOCKER.md). For admin access, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the backend. The server seeds the initial admin account if the configured email is available. The password must be at least eight characters.
 
-Run `npm run dev:server` and `npm run dev:client` in separate terminals. Open `http://localhost:5173`. Vite forwards `/api` and `/socket.io` to Express on port `5000`. Keep `CLIENT_URL=http://localhost:5173` and `PORT=5000` when using the default Vite settings. Check `/api/health` for `database: connected`.
+Run `npm run dev` to start Vite and Express together. Open `http://localhost:5173`. Vite forwards `/api` and `/socket.io` to Express on port `5000`. Keep `CLIENT_URL=http://localhost:5173` and `PORT=5000` when using the default Vite settings. Check `/api/health` for `database: connected`.
+
+In Turborepo's interactive terminal, use the up and down arrow keys to switch between the client and server logs. Use `npm run dev -- --ui=stream` to print both log streams directly. Press `Ctrl+C` to stop both processes. Use `npm run dev:server` or `npm run dev:client` to launch a single process.
 
 Use [Mailpit](#local-development-with-mailpit) to test email delivery and password resets. For development without SMTP, clear `SMTP_HOST` to enable a local email-verification link in the UI.
 
@@ -55,7 +56,7 @@ To include the live MongoDB reservation test and run the browser smoke tests, st
 ```powershell
 $env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/pizza_pipeline?replicaSet=rs0&directConnection=true'
 npm run check
-npm exec --prefix client -- playwright install chromium
+npm exec --workspace client -- playwright install chromium
 npm run test:e2e
 ```
 
@@ -91,7 +92,7 @@ Create a Node Web Service with `WebDev-L3-PizzaDelivery` as the root directory. 
 
 | Setting | Value |
 | --- | --- |
-| Build command | `npm ci --include=dev --prefix client && npm ci --include=dev --prefix server && npm run build` |
+| Build command | `npm ci --include=dev && npm run build` |
 | Start command | `CLIENT_URL="$RENDER_EXTERNAL_URL" npm start` |
 | Health check path | `/api/health` |
 | Environment | `NODE_VERSION=22`, `SERVE_CLIENT=true`, `PAYMENT_PROVIDER=payu-sandbox` |

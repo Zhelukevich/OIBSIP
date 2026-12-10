@@ -10,9 +10,9 @@ Shared documentation lives in `docs/`, with client guides in `docs/client/` and 
 
 Run these commands from `WebDev-L3-PizzaDelivery/`.
 
-- `npm ci --prefix client` and `npm ci --prefix server` install dependencies from the package lockfiles.
+- `npm ci` installs both npm workspaces from the root `package-lock.json`.
 - Copy `.env.development.example` to `server/.env.development`, configure local values, and start MongoDB using `docs/server/DOCKER.md`. Keep credentials out of Git.
-- `npm run dev:server` starts Express on port 5000. In a second terminal, `npm run dev:client` starts Vite on port 5173 and proxies `/api` to Express. `npm run dev` also starts Express alone.
+- `npm run dev` starts Express on port 5000 and Vite on port 5173 through Turborepo. Vite proxies `/api` to Express. Use `npm run dev:server` or `npm run dev:client` to start either process separately.
 - `npm run build` builds the Vite client and compiles the TypeScript server. `npm run typecheck` checks both packages.
 - When changing environment configuration, update the relevant [development template](.env.development.example), [production template](.env.production.example), or [Docker guide](docs/server/DOCKER.md).
 

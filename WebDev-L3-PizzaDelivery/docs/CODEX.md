@@ -23,7 +23,7 @@ The main agent reviews the implementation, gathers independent findings, and sen
 
 Follow the [development workflow](DEVELOPMENT.md) to define acceptance criteria, choose verification, and prepare evidence for review. Install dependencies and set up browser and database checks using the [README](../README.md#build-and-tests).
 
-For changes to interaction flows, run `npm run dev:server` and `npm run dev:client` and verify the affected screens on `http://localhost:5173` with Playwright MCP. Use `npm run test:e2e` for the repeatable browser suite against the built application.
+For changes to interaction flows, run `npm run dev` and verify the affected screens on `http://localhost:5173` with Playwright MCP. Use `npm run test:e2e` for the repeatable browser suite against the built application.
 
 ## Graphify
 
