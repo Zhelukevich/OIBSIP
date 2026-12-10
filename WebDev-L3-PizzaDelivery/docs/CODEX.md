@@ -6,14 +6,18 @@ The project config provides Playwright for browser checks and Context7 for libra
 
 ## Agent profiles
 
-Use the profiles when delegating a scoped change or review. Give each agent the affected paths and acceptance criteria, then collect findings and verification results in the main task.
+Start a new Codex session from the trusted workspace root after updating the project configuration. The project defaults to GPT-6.2 Astra with high reasoning. If the IDE session uses another model, select GPT-6.2 Astra with High reasoning in the model picker.
 
-| Profile | Scope |
-| --- | --- |
-| [pizza-backend](../.codex/agents/pizza-backend.toml) | Express and MongoDB implementation |
-| [pizza-backend-review](../.codex/agents/pizza-backend-review.toml) | Read-only review of server contracts, authorization, retries, and concurrent writes |
-| [pizza-frontend](../.codex/agents/pizza-frontend.toml) | Customer and admin React flows |
-| [pizza-qa](../.codex/agents/pizza-qa.toml) | Read-only verification of cross-stack behavior |
+| Agent | Model and reasoning | Scope |
+| --- | --- | --- |
+| Main agent | GPT-6.2 Astra · High | Plan the task, define acceptance criteria, assign work, and verify completion |
+| [pizza-backend](../.codex/agents/pizza-backend.toml) | GPT-6.2 Sol · Medium | Implement and fix Express and MongoDB changes |
+| [pizza-frontend](../.codex/agents/pizza-frontend.toml) | GPT-6.2 Sol · Medium | Implement and fix customer and admin React flows |
+| Built-in `worker` | GPT-6.2 Sol · Medium | Implement and fix changes outside the frontend and backend profiles |
+| [pizza-backend-review](../.codex/agents/pizza-backend-review.toml) | GPT-6.2 Astra · High | Review server contracts, authorization, retries, and concurrent writes |
+| [pizza-qa](../.codex/agents/pizza-qa.toml) | GPT-6.2 Astra · High | Review frontend and cross-stack behavior |
+
+The main agent reviews the implementation, gathers independent findings, and sends confirmed issues and test failures back to the responsible implementer. After each fix it reviews the updated diff and reruns the affected checks. The task is complete once the acceptance criteria are met, confirmed findings are resolved, and all required checks pass. See the [workflow in AGENTS.md](../AGENTS.md#plan-implement-review-and-fix).
 
 ## Verification
 

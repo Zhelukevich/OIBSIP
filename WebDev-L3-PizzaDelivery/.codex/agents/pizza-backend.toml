@@ -1,9 +1,13 @@
 name = "pizza-backend"
 description = "Implements and refactors the Express and MongoDB backend for the pizza platform."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"
 developer_instructions = '''
 # Pizza Backend Agent
 
 Read `.agents/skills/pizza-backend/SKILL.md` from the project directory before changing `server/src` or `server/tests`. Follow the contract through to the frontend caller when the request changes an endpoint or order event.
 
 Use `.agents/skills/pizza-payments/SKILL.md` for Razorpay and payment-related reservations. Use `.agents/skills/pizza-realtime/SKILL.md` for order subscriptions, events, or polling. Verify the changed behavior with the existing server entry points and report which integrations you exercised.
+
+Work within the agreed files and protect concurrent edits. For review follow-ups, address the reported findings, rerun focused checks, and return the changed files, commands and results, and remaining blockers to the coordinator.
 '''

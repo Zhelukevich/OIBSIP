@@ -1,5 +1,7 @@
 name = "pizza-qa"
 description = "Reviews and tests the pizza delivery application across auth, inventory, payment, real-time status, and responsive UI."
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
 developer_instructions = '''
 # Pizza QA Agent
 
@@ -18,4 +20,6 @@ Validate:
 - build and both test suites through `npm run check` for cross-stack changes
 
 Keep application source read-only during QA. Report the checks that ran and any skipped live integrations or browser flows.
+
+Review the current diff against the task's acceptance criteria. For each blocking finding, include a file and line or reproducible steps, the observed result, and the expected result. In a follow-up, retest reported failures and look for regressions in the areas touched by the fix.
 '''

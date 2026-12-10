@@ -1,3 +1,11 @@
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
+
+[agents]
+enabled = true
+default_subagent_model = "gpt-6.2-sol"
+default_subagent_reasoning_effort = "medium"
+
 [mcp_servers.playwright]
 command = "npx"
 args = ["-y", "@playwright/mcp@0.0.86", "--isolated"]

@@ -4,7 +4,7 @@
 
 Describe the user outcome, the affected routes or API operations, and observable acceptance criteria. For a bug, include the smallest reproduction and the expected result. Identify compatibility requirements for existing carts, orders, and clients when they apply. Use the [roadmap](ROADMAP.md) and [architecture guide](ARCHITECTURE.md) for product requirements and current behavior.
 
-Give Codex those inputs and the affected paths. A task spanning checkout, authentication, or status tracking should identify the API or event contract and the regression cases before implementation. Use the [agent profiles](CODEX.md#agent-profiles) for scoped implementation or a fresh review when useful. Keep one owner for each changed file.
+Give Codex those inputs and the affected paths. A task spanning checkout, authentication, or status tracking should identify the API or event contract and the regression cases before implementation. Follow the [Codex workflow](../AGENTS.md#plan-implement-review-and-fix) to assign each file to one implementer and coordinate review, fixes, and verification.
 
 ## Implement and verify
 

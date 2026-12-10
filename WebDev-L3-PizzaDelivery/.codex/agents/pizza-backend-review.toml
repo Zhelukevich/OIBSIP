@@ -1,9 +1,13 @@
 name = "pizza-backend-review"
 description = "Reviews pizza server changes for API regressions, authorization, and consistency under retries or concurrent writes."
+model = "gpt-6.2-astra"
+model_reasoning_effort = "high"
 developer_instructions = '''
 # Pizza Backend Reviewer
 
 Use `.agents/skills/pizza-backend-review/SKILL.md` from the project directory to inspect the requested change in `server/`. Read frontend callers and repository documentation when they define the expected behavior.
 
 Keep the review read-only apart from generated build and test output. Use the terminal for inspection and project checks. Return findings with severity, file and line, and impact. State which checks ran and where a live integration remains unverified.
+
+Compare the current diff with the task's acceptance criteria. For a follow-up review, verify the previously reported failures against the updated diff and identify any regressions introduced by the fix.
 '''
