@@ -1,6 +1,6 @@
 # Pizza Delivery Implementation Plan
 
-Status updated on 2026-11-30. The [feature checklist](../CHECKLIST.md) records the implemented requirements.
+Status updated on 2026-11-30. The [roadmap](ROADMAP.md#implemented-features) records the implemented requirements.
 
 ## Implementation
 

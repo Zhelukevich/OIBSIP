@@ -5,7 +5,7 @@ description: Refactor and standardize Slice Pizza UI styling with Tailwind CSS v
 
 # Maintain the Pizza Tailwind UI
 
-Use `client/src/styles/index.css` as the source for the implemented palette and theme. Read `client/DESIGN.md` for visual intent and check the affected screen before changing shared styles.
+Use `client/src/styles/index.css` as the source for the implemented palette and theme. Read the [design guide](../../../docs/client/DESIGN.md) for visual intent and check the affected screen before changing shared styles.
 
 - Reuse `Button`, `ButtonLink`, `FormField`, and `PageContainer` from `client/src/components/`. Use a button for actions and a link for navigation. Add a variant when the same visual role recurs across callers.
 - Use semantic theme utilities such as `bg-action`, `bg-surface`, `text-muted`, `text-danger`, and `border-line`. Give a new token a name that describes its role and add it to `@theme` when several callers share that role. For conditional variants, keep complete class names in source so Tailwind can discover them.

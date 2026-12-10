@@ -2,16 +2,19 @@
 
 ## Project Structure
 
-The pizza delivery app lives in `WebDev-L3-PizzaDelivery/`. The React and Vite frontend lives in `client/src/`, with pages in `pages/`, shared API access in `services/api.ts`, and styles in `styles/`. Put imported assets in `client/src/assets/` and static files in `client/public/`. The Express and MongoDB backend starts at `server/src/server.ts` and composes HTTP routes in `server/src/app.ts`. Routes, services, Mongoose models, middleware, and jobs live under `server/src/`. See `CHECKLIST.md` for feature requirements and `client/DESIGN.md` for UI guidance.
+The pizza delivery app lives in `WebDev-L3-PizzaDelivery/`. The React and Vite frontend lives in `client/src/`, with pages in `pages/`, shared API access in `services/api.ts`, and styles in `styles/`. Put imported assets in `client/src/assets/` and static files in `client/public/`. The Express and MongoDB backend starts at `server/src/server.ts` and composes HTTP routes in `server/src/app.ts`. Routes, services, Mongoose models, middleware, and jobs live under `server/src/`.
+
+Shared documentation lives in `docs/`, with client guides in `docs/client/` and server guides in `docs/server/`. See the [architecture guide](docs/ARCHITECTURE.md) for system behavior, the [roadmap](docs/ROADMAP.md#implemented-features) for feature requirements, and the [design guide](docs/client/DESIGN.md) for UI guidance.
 
 ## Build and Local Development
 
 Run these commands from `WebDev-L3-PizzaDelivery/`.
 
 - `npm ci --prefix client` and `npm ci --prefix server` install dependencies from the package lockfiles.
-- Copy `.env.development.example` to `server/.env.development`, configure local values, and start MongoDB using `docs/DOCKER.md`. Keep credentials out of Git.
+- Copy `.env.development.example` to `server/.env.development`, configure local values, and start MongoDB using `docs/server/DOCKER.md`. Keep credentials out of Git.
 - `npm run dev:server` starts Express on port 5000. In a second terminal, `npm run dev:client` starts Vite on port 5173 and proxies `/api` to Express. `npm run dev` also starts Express alone.
 - `npm run build` builds the Vite client and compiles the TypeScript server. `npm run typecheck` checks both packages.
+- When changing environment configuration, update the relevant [development template](.env.development.example), [production template](.env.production.example), or [Docker guide](docs/server/DOCKER.md).
 
 ## Coding Style and Naming
 
@@ -19,17 +22,22 @@ Use TypeScript, two-space indentation, double quotes, and semicolons. Use Pascal
 
 ## Backend Skills
 
-- Read [pizza-backend](.github/skills/pizza-backend/SKILL.md) when implementing or refactoring server code.
-- Read [pizza-backend-review](.github/skills/pizza-backend-review/SKILL.md) for server code review and regression verification.
-- Read [pizza-payments](.github/skills/pizza-payments/SKILL.md) for Razorpay checkout, webhook handling, or payment-related stock changes.
-- Read [pizza-realtime](.github/skills/pizza-realtime/SKILL.md) for Socket.IO authentication, subscriptions, order status events, or the polling fallback.
-
-Repository agent profiles are available for [backend implementation](.github/agents/pizza-backend.agent.md) and [backend review](.github/agents/pizza-backend-review.agent.md).
+- Read [pizza-backend](.codex/skills/pizza-backend/SKILL.md) when implementing or refactoring server code.
+- Read [pizza-backend-review](.codex/skills/pizza-backend-review/SKILL.md) for server code review and regression verification.
+- Read [pizza-payments](.codex/skills/pizza-payments/SKILL.md) for Razorpay checkout, webhook handling, or payment-related stock changes.
+- Read [pizza-realtime](.codex/skills/pizza-realtime/SKILL.md) for Socket.IO authentication, subscriptions, order status events, or the polling fallback.
 
 ## Frontend Skills
 
-- Read [pizza-frontend-refactor](.github/skills/pizza-frontend-refactor/SKILL.md) for frontend reviews and refactors involving React components, state, API requests, or regression coverage.
-- Read [pizza-tailwind-ui](.github/skills/pizza-tailwind-ui/SKILL.md) for Tailwind v4 tokens, shared controls, and responsive or interactive styling.
+- Read [pizza-frontend-refactor](.codex/skills/pizza-frontend-refactor/SKILL.md) for frontend reviews and refactors involving React components, state, API requests, or regression coverage.
+- Read [pizza-tailwind-ui](.codex/skills/pizza-tailwind-ui/SKILL.md) for Tailwind v4 tokens, shared controls, and responsive or interactive styling.
+
+## Codex Agent Profiles
+
+- [pizza-backend](.codex/agents/pizza-backend.toml) implements and refactors the backend.
+- [pizza-backend-review](.codex/agents/pizza-backend-review.toml) reviews backend changes and runs regression checks.
+- [pizza-frontend](.codex/agents/pizza-frontend.toml) implements and reviews the customer and admin interfaces.
+- [pizza-qa](.codex/agents/pizza-qa.toml) verifies application behavior across the client and server.
 
 ## Testing
 

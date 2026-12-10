@@ -9,9 +9,9 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 
 ## Project layout
 
-- `client/` contains the React frontend. See the [design guide](client/DESIGN.md).
+- `client/` contains the React frontend. See the [client roadmap](docs/client/ROADMAP.md) and [design guide](docs/client/DESIGN.md).
 - `server/` contains the Express backend, MongoDB models, and scheduled jobs.
-- The [feature checklist](CHECKLIST.md) and [implementation plan](docs/IMPLEMENTATION_PLAN.md) record feature status and acceptance results.
+- `docs/` contains the [architecture guide](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md). Client and server guides live in `docs/client/` and `docs/server/`.
 - [Repository guidelines](AGENTS.md) cover development conventions and testing.
 
 ## Local development
@@ -26,7 +26,7 @@ if (!(Test-Path server/.env.development)) {
 }
 ```
 
-Start the local MongoDB replica set using [the Docker guide](docs/DOCKER.md). For admin access, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the backend. The server seeds the initial admin account if the configured email is available. The password must be at least eight characters.
+Start the local MongoDB replica set using [the Docker guide](docs/server/DOCKER.md). For admin access, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` before starting the backend. The server seeds the initial admin account if the configured email is available. The password must be at least eight characters.
 
 Run `npm run dev:server` and `npm run dev:client` in separate terminals. Open `http://localhost:5173`. Vite forwards `/api` and `/socket.io` to Express on port `5000`. Keep `CLIENT_URL=http://localhost:5173` and `PORT=5000` when using the default Vite settings. Check `/api/health` for `database: connected`.
 
@@ -80,7 +80,7 @@ Run `npm run build`, publish `client/dist` as static files, and start Express wi
 2. Proxy `/socket.io` to Express with WebSocket upgrades, or set `VITE_SOCKET_ORIGIN` to the public Express origin before building the client.
 3. Serve `index.html` for client routes such as `/admin/login`, `/orders/:id`, and `/reset-password`.
 
-After deployment, check `/api/health` from the public frontend origin. Register a test customer, confirm their email, complete a sandbox payment, and verify that a status change from the admin dashboard reaches the customer's tracking page. The public staging check remains pending.
+After deployment, follow the [public staging acceptance checklist](docs/ROADMAP.md#next-milestone-public-staging-acceptance).
 
 ### Render staging
 

@@ -4,7 +4,7 @@ Slice Pizza is an ordering storefront with the warmth of a neighborhood pizzeria
 
 ## Color and typography
 
-Use the semantic Tailwind theme in `src/styles/index.css`. The customer interface uses warm canvas and surface neutrals, ink for primary text, and action red for links and purchase controls. Oven red and cream create the storefront hero and cart entry. The darker oven ink pairs with cream in the builder preview and custom-pizza callout. Use olive for positive feedback and pair every status color with a text label.
+Use the [semantic Tailwind theme](../../client/src/styles/index.css). The customer interface uses warm canvas and surface neutrals, ink for primary text, and action red for links and purchase controls. Oven red and cream create the storefront hero and cart entry. The darker oven ink pairs with cream in the builder preview and custom-pizza callout. Use olive for positive feedback and pair every status color with a text label.
 
 Use the local Bricolage Grotesque for display headings and Inter for body text, controls, and prices. Keep the 4 px Tailwind spacing step. Use the existing pizza photography, including the mobile hero crop, and preserve space for images as they load.
 

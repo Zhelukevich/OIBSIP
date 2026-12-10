@@ -5,7 +5,7 @@ description: Implement or refactor the pizza server using Express 4, TypeScript,
 
 # Pizza Backend Skill
 
-Follow the request from the Express route to the service and persistence operation. Check [the feature checklist](../../../CHECKLIST.md) and [implementation plan](../../../docs/IMPLEMENTATION_PLAN.md) when behavior or scope is unclear.
+Follow the request from the Express route to the service and persistence operation. Check the [feature requirements](../../../docs/ROADMAP.md#implemented-features) and [implementation plan](../../../docs/IMPLEMENTATION_PLAN.md) when behavior or scope is unclear.
 
 ## Server boundaries
 
@@ -18,6 +18,6 @@ Follow the request from the Express route to the service and persistence operati
 
 ## Verification
 
-Run `npm test` from the repository root for server changes. Add a focused test when existing coverage misses a changed contract or state invariant. For transaction behavior, use the [MongoDB replica-set setup](../../../docs/DOCKER.md) when a live test is needed. Report mocked and live checks separately.
+Run `npm test` from the repository root for server changes. Add a focused test when existing coverage misses a changed contract or state invariant. For transaction behavior, use the [MongoDB replica-set setup](../../../docs/server/DOCKER.md) when a live test is needed. Report mocked and live checks separately.
 
 For Razorpay and payment-related stock changes, read [pizza-payments](../pizza-payments/SKILL.md). For order subscriptions and status events, read [pizza-realtime](../pizza-realtime/SKILL.md).
