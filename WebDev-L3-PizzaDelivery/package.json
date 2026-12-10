@@ -10,6 +10,7 @@
     "typecheck": "npm --prefix client run typecheck && npm --prefix server run typecheck",
     "test": "npm --prefix server test",
     "test:client": "npm --prefix client test -- --run",
+    "test:e2e": "npm --prefix client run test:e2e",
     "check": "npm run build && npm test && npm run test:client"
   }
 }

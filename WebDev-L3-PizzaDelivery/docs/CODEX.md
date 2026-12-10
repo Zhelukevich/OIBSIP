@@ -17,9 +17,9 @@ Use the profiles when delegating a scoped change or review. Give each agent the 
 
 ## Verification
 
-Install dependencies using the [local development guide](../README.md#local-development). Run `npm run check` for cross-stack changes. For a live inventory transaction check, set `TEST_MONGODB_URI` using the [replica-set test setup](../README.md#build-and-tests).
+Follow the [development workflow](DEVELOPMENT.md) to define acceptance criteria, choose verification, and prepare evidence for review. Install dependencies and set up browser and database checks using the [README](../README.md#build-and-tests).
 
-For changes to interaction flows, run `npm run dev:server` and `npm run dev:client` and verify the affected screens on `http://localhost:5173` using Playwright. Check both the successful path and the relevant error, permissions, or reconnect case. For visible changes, capture the affected desktop and mobile layouts.
+For changes to interaction flows, run `npm run dev:server` and `npm run dev:client` and verify the affected screens on `http://localhost:5173` with Playwright MCP. Use `npm run test:e2e` for the repeatable browser suite against the built application.
 
 ## Graphify
 

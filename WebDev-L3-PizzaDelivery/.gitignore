@@ -7,6 +7,8 @@ build/
 .env.local
 .env.*.local
 coverage/
+/client/test-results/
+/client/playwright-report/
 *.log
 .DS_Store
 

@@ -12,7 +12,7 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 - `client/` contains the React frontend. See the [client roadmap](docs/client/ROADMAP.md) and [design guide](docs/client/DESIGN.md).
 - `server/` contains the Express backend, MongoDB models, and scheduled jobs.
 - `docs/` contains the [architecture guide](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md). Client and server guides live in `docs/client/` and `docs/server/`.
-- [Repository guidelines](AGENTS.md) cover development conventions and testing. The [Codex guide](docs/CODEX.md) covers project configuration and agent workflows.
+- The [development workflow](docs/DEVELOPMENT.md) covers implementation, verification, and pull requests. The [repository guidelines](AGENTS.md) and [Codex guide](docs/CODEX.md) cover project conventions and agent setup.
 
 ## Local development
 
@@ -50,12 +50,16 @@ npm run check
 
 This builds and type-checks both packages, then runs the server and client test suites. For targeted checks, use `npm run typecheck`, `npm test` for the server, or `npm run test:client` for the client.
 
-To include the live MongoDB reservation tests, start the local replica set, set `TEST_MONGODB_URI`, and run `npm test`. The integration suite creates its own temporary database.
+To include the live MongoDB reservation test and run the browser smoke tests, start the [local replica set](docs/server/DOCKER.md). Use a dedicated test database for browser runs. The reservation suite creates its own temporary database.
 
 ```powershell
-$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/?replicaSet=rs0&directConnection=true'
-npm test
+$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/pizza_pipeline?replicaSet=rs0&directConnection=true'
+npm run check
+npm exec --prefix client -- playwright install chromium
+npm run test:e2e
 ```
+
+Playwright starts the built application on port `4173` and runs it with desktop and mobile Chromium settings. Failed browser runs retain traces and screenshots under `client/test-results/`. GitHub Actions runs the same checks with a disposable replica set.
 
 ## Staging deployment
 

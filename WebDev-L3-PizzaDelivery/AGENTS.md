@@ -33,7 +33,7 @@ Read the skill for the affected behavior before editing or reviewing. Trace chan
 | React review and refactoring, state, requests, and coverage | [pizza-frontend-refactor](.agents/skills/pizza-frontend-refactor/SKILL.md) |
 | Tailwind tokens, shared controls, and responsive or interactive styling | [pizza-tailwind-ui](.agents/skills/pizza-tailwind-ui/SKILL.md) |
 
-Use the [Codex guide](docs/CODEX.md) for workspace setup, agent profiles, and browser verification.
+Use the [development workflow](docs/DEVELOPMENT.md) for acceptance criteria, verification, and review. Use the [Codex guide](docs/CODEX.md) for workspace setup and agent profiles.
 
 ## Testing
 
