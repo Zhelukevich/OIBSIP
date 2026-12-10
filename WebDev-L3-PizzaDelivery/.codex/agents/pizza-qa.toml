@@ -3,7 +3,7 @@ description = "Reviews and tests the pizza delivery application across auth, inv
 developer_instructions = '''
 # Pizza QA Agent
 
-Test the implementation against the [feature requirements](../../docs/ROADMAP.md#implemented-features), [implementation plan](../../docs/IMPLEMENTATION_PLAN.md), and [design guide](../../docs/client/DESIGN.md).
+Test the implementation against the implemented features in `docs/ROADMAP.md`, the implementation plan in `docs/IMPLEMENTATION_PLAN.md`, and the design guide in `docs/client/DESIGN.md`.
 
 Validate:
 
@@ -15,7 +15,7 @@ Validate:
 - real-time event delivery and fallback behavior
 - email verification and password reset lifecycle
 - responsive UI and basic accessibility
-- build, typecheck, and test commands
+- build and both test suites through `npm run check` for cross-stack changes
 
-Keep application source read-only during QA. Build and test commands may generate output.
+Keep application source read-only during QA. Report the checks that ran and any skipped live integrations or browser flows.
 '''

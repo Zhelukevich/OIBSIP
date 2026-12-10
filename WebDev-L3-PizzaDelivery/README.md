@@ -12,7 +12,7 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 - `client/` contains the React frontend. See the [client roadmap](docs/client/ROADMAP.md) and [design guide](docs/client/DESIGN.md).
 - `server/` contains the Express backend, MongoDB models, and scheduled jobs.
 - `docs/` contains the [architecture guide](docs/ARCHITECTURE.md), [roadmap](docs/ROADMAP.md), and [implementation plan](docs/IMPLEMENTATION_PLAN.md). Client and server guides live in `docs/client/` and `docs/server/`.
-- [Repository guidelines](AGENTS.md) cover development conventions and testing.
+- [Repository guidelines](AGENTS.md) cover development conventions and testing. The [Codex guide](docs/CODEX.md) covers project configuration and agent workflows.
 
 ## Local development
 
@@ -45,11 +45,10 @@ Existing USD and INR orders continue to use the Razorpay flow. To create new Raz
 ## Build and tests
 
 ```powershell
-npm run build
-npm run typecheck
-npm test
-npm --prefix client test -- --run
+npm run check
 ```
+
+This builds and type-checks both packages, then runs the server and client test suites. For targeted checks, use `npm run typecheck`, `npm test` for the server, or `npm run test:client` for the client.
 
 To include the live MongoDB reservation tests, start the local replica set, set `TEST_MONGODB_URI`, and run `npm test`. The integration suite creates its own temporary database.
 

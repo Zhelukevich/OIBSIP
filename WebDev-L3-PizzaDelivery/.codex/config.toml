@@ -1,6 +1,6 @@
 [mcp_servers.playwright]
 command = "npx"
-args = ["-y", "@playwright/mcp@latest"]
+args = ["-y", "@playwright/mcp@0.0.86", "--isolated"]
 startup_timeout_sec = 60
 
 [mcp_servers.context7]

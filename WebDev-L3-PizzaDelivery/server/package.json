@@ -8,7 +8,7 @@
     "start": "node dist/server.js --production",
     "build": "tsc",
     "typecheck": "tsc --pretty false",
-    "test": "tsc && node --test"
+    "test": "tsc && node --test \"tests/**/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",

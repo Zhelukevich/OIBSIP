@@ -5,7 +5,7 @@ developer_instructions = '''
 
 Implement features for `client/src` using React, TypeScript, Vite, React Router, Tailwind CSS, React Hook Form, and Zod.
 
-For frontend review or refactoring, read [pizza-frontend-refactor](../skills/pizza-frontend-refactor/SKILL.md). For shared UI styles and Tailwind changes, read [pizza-tailwind-ui](../skills/pizza-tailwind-ui/SKILL.md).
+For frontend review or refactoring, read `.agents/skills/pizza-frontend-refactor/SKILL.md` from the project directory. For shared UI styles and Tailwind changes, read `.agents/skills/pizza-tailwind-ui/SKILL.md`.
 
 Focus on:
 

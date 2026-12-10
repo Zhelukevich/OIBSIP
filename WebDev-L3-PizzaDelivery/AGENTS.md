@@ -2,7 +2,7 @@
 
 ## Project Structure
 
-The pizza delivery app lives in `WebDev-L3-PizzaDelivery/`. The React and Vite frontend lives in `client/src/`, with pages in `pages/`, shared API access in `services/api.ts`, and styles in `styles/`. Put imported assets in `client/src/assets/` and static files in `client/public/`. The Express and MongoDB backend starts at `server/src/server.ts` and composes HTTP routes in `server/src/app.ts`. Routes, services, Mongoose models, middleware, and jobs live under `server/src/`.
+Use `WebDev-L3-PizzaDelivery/` as the working directory. The React and Vite frontend lives in `client/src/`, with pages in `pages/`, shared API access in `services/api.ts`, and styles in `styles/`. Put imported assets in `client/src/assets/` and static files in `client/public/`. The Express and MongoDB backend starts at `server/src/server.ts` and composes HTTP routes in `server/src/app.ts`. Routes, services, Mongoose models, middleware, and jobs live under `server/src/`.
 
 Shared documentation lives in `docs/`, with client guides in `docs/client/` and server guides in `docs/server/`. See the [architecture guide](docs/ARCHITECTURE.md) for system behavior, the [roadmap](docs/ROADMAP.md#implemented-features) for feature requirements, and the [design guide](docs/client/DESIGN.md) for UI guidance.
 
@@ -20,43 +20,33 @@ Run these commands from `WebDev-L3-PizzaDelivery/`.
 
 Use TypeScript, two-space indentation, double quotes, and semicolons. Use PascalCase for React components and Mongoose models, camelCase for functions, and `<feature>.routes.ts` for Express route modules. Include `.js` extensions on relative server imports for NodeNext resolution. Follow nearby formatting. The project has no lint script or formatter configuration.
 
-## Backend Skills
+## Codex Workflow
 
-- Read [pizza-backend](.codex/skills/pizza-backend/SKILL.md) when implementing or refactoring server code.
-- Read [pizza-backend-review](.codex/skills/pizza-backend-review/SKILL.md) for server code review and regression verification.
-- Read [pizza-payments](.codex/skills/pizza-payments/SKILL.md) for Razorpay checkout, webhook handling, or payment-related stock changes.
-- Read [pizza-realtime](.codex/skills/pizza-realtime/SKILL.md) for Socket.IO authentication, subscriptions, order status events, or the polling fallback.
+Read the skill for the affected behavior before editing or reviewing. Trace changes to API requests, checkout, or order events through both the producer and consumer.
 
-## Frontend Skills
+| Work | Skill |
+| --- | --- |
+| Server implementation and refactoring | [pizza-backend](.agents/skills/pizza-backend/SKILL.md) |
+| Server review and regression checks | [pizza-backend-review](.agents/skills/pizza-backend-review/SKILL.md) |
+| Razorpay checkout, webhooks, and payment-related stock changes | [pizza-payments](.agents/skills/pizza-payments/SKILL.md) |
+| Socket.IO authentication, subscriptions, order events, and polling | [pizza-realtime](.agents/skills/pizza-realtime/SKILL.md) |
+| React review and refactoring, state, requests, and coverage | [pizza-frontend-refactor](.agents/skills/pizza-frontend-refactor/SKILL.md) |
+| Tailwind tokens, shared controls, and responsive or interactive styling | [pizza-tailwind-ui](.agents/skills/pizza-tailwind-ui/SKILL.md) |
 
-- Read [pizza-frontend-refactor](.codex/skills/pizza-frontend-refactor/SKILL.md) for frontend reviews and refactors involving React components, state, API requests, or regression coverage.
-- Read [pizza-tailwind-ui](.codex/skills/pizza-tailwind-ui/SKILL.md) for Tailwind v4 tokens, shared controls, and responsive or interactive styling.
-
-## Codex Agent Profiles
-
-- [pizza-backend](.codex/agents/pizza-backend.toml) implements and refactors the backend.
-- [pizza-backend-review](.codex/agents/pizza-backend-review.toml) reviews backend changes and runs regression checks.
-- [pizza-frontend](.codex/agents/pizza-frontend.toml) implements and reviews the customer and admin interfaces.
-- [pizza-qa](.codex/agents/pizza-qa.toml) verifies application behavior across the client and server.
+Use the [Codex guide](docs/CODEX.md) for workspace setup, agent profiles, and browser verification.
 
 ## Testing
 
-Run `npm test` to compile the server and run Node's test runner. Use `npm --prefix client test -- --run` for a single Vitest run. There is no configured coverage threshold. Add server cases in `server/tests/unit/` or `server/tests/integration/` as `*.test.js` and client cases in `client/tests/` as `*.test.ts` or `*.test.tsx`.
+Use `npm test` for the server suite, `npm run test:client` for a single Vitest run, and `npm run check` for the build and both suites. For order reservation or transaction changes, include the live MongoDB suite when a local replica set is available. See the [README test setup](README.md#build-and-tests).
+
+Add server cases in `server/tests/unit/` or `server/tests/integration/` as `*.test.js` and client cases in `client/tests/` as `*.test.ts` or `*.test.tsx`. Report the checks that ran and any skipped integration or browser checks that cover the change.
 
 ## Commits and Pull Requests
 
 Favor short, descriptive commit subjects. Recent commits use `feat:` for feature changes. In pull requests, summarize the change, list verification commands and results, link related issues when available, and include screenshots for visible UI changes.
 
-## graphify
+## Graphify
 
-This project has a knowledge graph at graphify-out/ with god nodes, community structure, and cross-file relationships.
+Follow the [Graphify skill](.agents/skills/graphify/SKILL.md) when the user requests `/graphify`. If `graphify-out/graph.json` exists, run `graphify query "<question>"` before searching or reading source for a codebase question. Include this instruction in prompts for any delegated code exploration. Use the graph to locate relevant files, then verify the affected paths in source. Use `path`, `explain`, and `section` for focused lookups, and prefer the wiki index for broad navigation when it exists. Read `GRAPH_REPORT.md` for architecture reviews or when targeted queries leave gaps.
 
-When the user types `/graphify`, use the installed graphify skill or instructions before doing anything else.
-
-Rules:
-- When graphify-out/graph.json exists, run `graphify query "<question>"` before your first grep, search or source-file read for a codebase question, and put this rule in every subagent prompt that explores code. Read raw files only for lines the graph or an earlier read already located. Use `graphify path "<A>" "<B>"` for relationships and `graphify explain "<concept>"` for focused concepts. When the answer is under a Markdown heading, `graphify section "<heading>"` prints that section's text, so the .md need not be opened. These return a scoped subgraph, usually much smaller than GRAPH_REPORT.md or raw grep output.
-- Dirty graphify-out/ files are expected after hooks or incremental updates; dirty graph files are not a reason to skip graphify. Only skip graphify if the task is about stale or incorrect graph output, or the user explicitly says not to use it.
-- If graphify-out/wiki/index.md exists, use it for broad navigation instead of raw source browsing.
-- Read graphify-out/GRAPH_REPORT.md only for broad architecture review or when query/path/explain do not surface enough context.
-- After modifying code, run `graphify update .` to keep the graph current (AST-only, no API cost).
-- A committed graphify-out/graph.json is rewritten whole on every build, so a large diff to it in a pull request is expected. Do not flag it as churn or suggest skipping the graph rebuild or its hooks.
+Use targeted source search if a graph is missing or Graphify is unavailable. After code changes, run `graphify update .` when Graphify is available. The [Codex guide](docs/CODEX.md#graphify) shows how to invoke the project virtual environment on Windows.
