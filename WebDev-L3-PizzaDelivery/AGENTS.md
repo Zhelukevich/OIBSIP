@@ -16,6 +16,14 @@ Run these commands from `WebDev-L3-PizzaDelivery/`.
 - `npm run build` builds the Vite client and compiles the TypeScript server. `npm run typecheck` checks both packages.
 - When changing environment configuration, update the relevant [development template](.env.development.example), [production template](.env.production.example), or [Docker guide](docs/server/DOCKER.md).
 
+## Dependency Management
+
+- Run npm commands from `WebDev-L3-PizzaDelivery/`. Use the npm version declared in the root `package.json` under `packageManager` and install the locked dependency tree with `npm ci`.
+- Reuse existing dependencies when they meet the task's needs. Declare direct dependencies in every workspace that uses them. Put application dependencies in `dependencies` and workspace-only build, test, or type-checking tools in `devDependencies`. Keep shared tooling in the root `devDependencies`.
+- Pass `--workspace client` or `--workspace server` to target the consumer. Use `npm install <package>@<version> --workspace client` to add or change a dependency, `npm update <package> --workspace client` to update within the declared range, and `npm uninstall <package> --workspace client` to remove it. Add `--save-dev` for development-only dependencies or `--save-exact` for an intentional version pin.
+- Check the package's Node.js and peer dependency requirements before choosing a version. Keep updates focused on the packages needed for the task and review the affected manifests with the single root `package-lock.json`. Let npm generate the lockfile and include it with the manifest changes.
+- After a dependency change, run `npm ci` and `npm run check` to verify installation, linting, formatting, builds, and tests.
+
 ## Coding Style and Naming
 
 Use TypeScript, two-space indentation, double quotes, and semicolons. Use PascalCase for React components and Mongoose models, camelCase for functions, and `<feature>.routes.ts` for Express route modules. Include `.js` extensions on relative server imports for NodeNext resolution.
