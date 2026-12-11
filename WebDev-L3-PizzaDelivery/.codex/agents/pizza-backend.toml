@@ -1,7 +1,7 @@
 name = "pizza-backend"
 description = "Implements and refactors the Express and MongoDB backend for the pizza platform."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
 developer_instructions = '''
 # Pizza Backend Agent
 

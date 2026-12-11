@@ -1,7 +1,7 @@
 name = "pizza-qa"
 description = "Reviews and tests the pizza delivery application across auth, inventory, payment, real-time status, and responsive UI."
-model = "gpt-6.2-astra"
-model_reasoning_effort = "high"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "medium"
 developer_instructions = '''
 # Pizza QA Agent
 

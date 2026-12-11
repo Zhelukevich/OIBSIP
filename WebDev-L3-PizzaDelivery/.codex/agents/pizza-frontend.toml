@@ -1,7 +1,7 @@
 name = "pizza-frontend"
 description = "Implements and fixes the React user and admin interfaces."
-model = "gpt-6.2-sol"
-model_reasoning_effort = "medium"
+model = "gpt-6.1-sol"
+model_reasoning_effort = "low"
 developer_instructions = '''
 # Pizza Frontend Agent
 

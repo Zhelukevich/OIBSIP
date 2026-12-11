@@ -6,18 +6,18 @@ The project config provides Playwright for browser checks and Context7 for libra
 
 ## Agent profiles
 
-Start a new Codex session from the trusted workspace root after updating the project configuration. The project defaults to GPT-6.2 Astra with high reasoning. If the IDE session uses another model, select GPT-6.2 Astra with High reasoning in the model picker.
+Start a new Codex session from the trusted workspace root after updating the project configuration. Use GPT-6.1 Sol for the main agent and all subagents, with Low or Medium reasoning. The default is Low. Select Medium for complex planning, implementation, debugging, or a critical review.
 
 | Agent | Model and reasoning | Scope |
 | --- | --- | --- |
-| Main agent | GPT-6.2 Astra · High | Plan the task, define acceptance criteria, assign work, and verify completion |
-| [pizza-backend](../.codex/agents/pizza-backend.toml) | GPT-6.2 Sol · Medium | Implement and fix Express and MongoDB changes |
-| [pizza-frontend](../.codex/agents/pizza-frontend.toml) | GPT-6.2 Sol · Medium | Implement and fix customer and admin React flows |
-| Built-in `worker` | GPT-6.2 Sol · Medium | Implement and fix changes outside the frontend and backend profiles |
-| [pizza-backend-review](../.codex/agents/pizza-backend-review.toml) | GPT-6.2 Astra · High | Review server contracts, authorization, retries, and concurrent writes |
-| [pizza-qa](../.codex/agents/pizza-qa.toml) | GPT-6.2 Astra · High | Review frontend and cross-stack behavior |
+| Main agent | GPT-6.1 Sol · Low | Plan, implement, and verify changes, with delegation for substantial independent work |
+| [pizza-backend](../.codex/agents/pizza-backend.toml) | GPT-6.1 Sol · Low | Implement and fix Express and MongoDB changes |
+| [pizza-frontend](../.codex/agents/pizza-frontend.toml) | GPT-6.1 Sol · Low | Implement and fix customer and admin React flows |
+| Built-in `worker` | GPT-6.1 Sol · Low | Implement and fix changes outside the frontend and backend profiles |
+| [pizza-backend-review](../.codex/agents/pizza-backend-review.toml) | GPT-6.1 Sol · Medium | Review server contracts, authorization, retries, and concurrent writes |
+| [pizza-qa](../.codex/agents/pizza-qa.toml) | GPT-6.1 Sol · Medium | Review frontend and cross-stack behavior |
 
-The main agent reviews the implementation, gathers independent findings, and sends confirmed issues and test failures back to the responsible implementer. After each fix it reviews the updated diff and reruns the affected checks. The task is complete once the acceptance criteria are met, confirmed findings are resolved, and all required checks pass. See the [workflow in AGENTS.md](../AGENTS.md#plan-implement-review-and-fix).
+The main agent handles small changes and reviews the diff. For critical behavior or substantial cross-stack work, it can request an independent review and use the findings to guide fixes. See the [workflow in AGENTS.md](../AGENTS.md#plan-implement-review-and-fix).
 
 ## Verification
 

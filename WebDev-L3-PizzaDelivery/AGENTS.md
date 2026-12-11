@@ -49,10 +49,12 @@ Use the [development workflow](docs/DEVELOPMENT.md) for acceptance criteria, ver
 
 Use the main Codex agent to own every implementation task from planning through verification. For plan-only or review-only requests, follow the requested scope.
 
-1. Inspect the affected paths and existing tests. For bugs, reproduce the failure when possible. Define acceptance criteria, identify risks, and split the work into tasks with one owner per file.
-2. Delegate implementation and fixes to `pizza-backend`, `pizza-frontend`, or the built-in `worker` for other files. Give each agent the plan, owned files, expected behavior, and focused checks. Tell agents to preserve existing edits. Run agents in parallel only for independent work and wait for their results before reviewing.
-3. Review the current diff against the plan. Delegate an independent review to `pizza-backend-review` for server behavior or `pizza-qa` for frontend and cross-stack verification. Use both when their scopes cover distinct risks. Ask reviewers to cite the affected file and line, explain the impact, and report checks and gaps.
-4. Send confirmed findings and failed checks back to the responsible implementation agent with evidence and the expected result. If the same issue persists, investigate it and revise the assignment before retrying. Review the updated diff and rerun affected checks after each fix.
+Use GPT-6.1 Sol for the main agent and all subagents. Allowed reasoning levels are Low and Medium. Default to Low for implementation and Medium for independent review. Use Medium for complex planning, implementation, or debugging.
+
+1. Inspect the affected paths and tests, reproduce bugs when possible, and define acceptance criteria. Handle small changes directly, including routine documentation and tooling updates.
+2. Delegate substantial, independent work to `pizza-backend`, `pizza-frontend`, or the built-in `worker`. Give each agent the relevant context, owned files, acceptance criteria, and focused checks. Assign one owner per file and preserve existing edits. Ask for concise results with checks and blockers.
+3. Review the diff against the acceptance criteria. Use `pizza-backend-review` for independent review of payment, authorization, or concurrent inventory changes on the server. Use `pizza-qa` for substantial cross-stack changes or when the independent review needs to cover frontend behavior in those flows. Use both only when their scopes cover distinct risks. Ask reviewers to cite the affected file and line, explain the impact, and report checks and gaps.
+4. Fix confirmed findings or return them to the implementer with evidence and the expected result. Review the updated diff and rerun checks affected by the fixes. Reuse passing results when they still cover the current changes.
 5. After the last edit, run `npm run check` for application code and the additional checks required by the affected behavior in the development workflow. Use checks appropriate to documentation or tooling changes. Mark the task complete when the acceptance criteria are met, all required checks pass, and review findings are resolved. Report an unavailable required check or other unresolved external blocker with its specific cause and keep the task open.
 
 ## Testing
