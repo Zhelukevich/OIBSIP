@@ -34,9 +34,12 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: WebDev-L3-PizzaDelivery/.nvmrc
           cache: npm
           cache-dependency-path: WebDev-L3-PizzaDelivery/package-lock.json
+
+      - name: Set up pinned npm
+        run: npm install --global npm@11.12.1
 
       - name: Install dependencies
         run: npm ci
@@ -50,14 +53,11 @@ jobs:
             'rs.initiate({_id: "rs0", members: [{_id: 0, host: "localhost:27017"}]})'
           timeout 60s bash -c 'until docker exec pizza-ci-mongo mongosh --quiet --eval "quit(db.hello().isWritablePrimary ? 0 : 1)" > /dev/null 2>&1; do sleep 1; done'
 
-      - name: Build and test both packages
-        run: npm run check
-
       - name: Install Chromium
         run: npm exec --workspace client -- playwright install --with-deps chromium
 
-      - name: Run browser smoke tests
-        run: npm run test:e2e
+      - name: Run full verification
+        run: npm run check:full
 
       - name: Collect browser diagnostics
         if: failure()

@@ -16,7 +16,7 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 
 ## Local development
 
-Use Node.js 22.13.0 or a later 22.x release, npm, and Docker. From the Pizza Delivery project directory, install dependencies and create the local configuration if `server/.env.development` is missing.
+Use Node.js 22.13.0 or a later 22.x release, npm 11.12.1, and Docker. `.nvmrc` supplies the baseline Node version; `package.json` declares the supported Node/npm versions. From the Pizza Delivery project directory, install dependencies and create the local configuration if `server/.env.development` is missing.
 
 ```powershell
 npm ci
@@ -54,13 +54,17 @@ This runs ESLint and checks Prettier formatting, builds and type-checks both pac
 To include the live MongoDB reservation test and run the browser smoke tests, start the [local replica set](docs/server/DOCKER.md). Use a dedicated test database for browser runs. The reservation suite creates its own temporary database.
 
 ```powershell
-$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27017/pizza_pipeline?replicaSet=rs0&directConnection=true'
-npm run check
+npm run db:up
+$env:TEST_MONGODB_URI = 'mongodb://127.0.0.1:27018/pizza_pipeline?replicaSet=rs0&directConnection=true'
 npm exec --workspace client -- playwright install chromium
-npm run test:e2e
+npm run check:full
 ```
 
-Playwright starts the built application on port `4173` and runs it with desktop and mobile Chromium settings. Failed browser runs retain traces and screenshots under `client/test-results/`. GitHub Actions runs the same checks with a disposable replica set.
+`check:full` fails immediately without `TEST_MONGODB_URI`, runs all fast checks with the live reservation suite enabled, then runs E2E. A database connection failure fails the suite. `check` alone may skip the live suite and does not run E2E. Always use a dedicated test database, never development or production data.
+
+Playwright starts the built application on port `4173` and runs it with desktop and mobile Chromium settings. The suite covers cart persistence, access restrictions, verified-customer checkout, persisted order totals, authenticated admin status changes, Socket.IO delivery, and HTTP polling with Socket.IO blocked. Accounts are isolated fixtures; fulfilment starts from an explicitly seeded paid status. Payment-provider sandbox checks remain separate.
+
+Failed browser runs retain traces and screenshots under `client/test-results/`. GitHub Actions installs the declared Node/npm versions and runs `check:full` with a disposable replica set.
 
 ## Staging deployment
 

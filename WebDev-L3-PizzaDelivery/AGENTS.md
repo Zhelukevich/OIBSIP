@@ -45,6 +45,8 @@ Read the skill for the affected behavior before editing or reviewing. Trace chan
 
 Use the [development workflow](docs/DEVELOPMENT.md) for acceptance criteria, verification, and review. Use the [Codex guide](docs/CODEX.md) for workspace setup and agent profiles.
 
+Read [PROGRESS.md](PROGRESS.md) when starting work. Before handing off unfinished work or ending a session, update its task, completed work, remaining work, blockers, and verification evidence. Record the base commit and distinguish checks on the current working tree from historical results. Never include credentials. Record lasting technical decisions and their rationale in [docs/DECISIONS.md](docs/DECISIONS.md).
+
 ### Plan, implement, review, and fix
 
 Use the main Codex agent to own every implementation task from planning through verification. For plan-only or review-only requests, follow the requested scope.
@@ -72,3 +74,5 @@ Favor short, descriptive commit subjects. Recent commits use `feat:` for feature
 Follow the [Graphify skill](.agents/skills/graphify/SKILL.md) when the user requests `/graphify`. If `graphify-out/graph.json` exists, run `graphify query "<question>"` before searching or reading source for a codebase question. Include this instruction in prompts for any delegated code exploration. Use the graph to locate relevant files, then verify the affected paths in source. Use `path`, `explain`, and `section` for focused lookups, and prefer the wiki index for broad navigation when it exists. Read `GRAPH_REPORT.md` for architecture reviews or when targeted queries leave gaps.
 
 Use targeted source search if a graph is missing or Graphify is unavailable. After code changes, run `graphify update .` when Graphify is available. The [Codex guide](docs/CODEX.md#graphify) shows how to invoke the project virtual environment on Windows.
+
+Compare the graph report's source commit with HEAD and check extractor coverage. Graphs may omit configuration and new files; inspect the actual config and `git diff` before drawing conclusions about their presence or behavior.

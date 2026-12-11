@@ -9,6 +9,18 @@ The application uses a single-node MongoDB replica set for local development. Cr
 
 ## Set up MongoDB
 
+For a new local harness database, start Docker Desktop and run from the project root:
+
+```powershell
+npm run db:up
+```
+
+Compose initializes `rs0` only when needed and waits up to 60 seconds for a writable primary. MongoDB 7.0 binds to `127.0.0.1:27018` and preserves data in its own named volume. It does not migrate or replace the existing container on 27017. For development, set `MONGODB_URI=mongodb://127.0.0.1:27018/pizza-delivery?replicaSet=rs0&directConnection=true` in `server/.env.development`; the existing template still selects the manual container on 27017. For tests, set `TEST_MONGODB_URI=mongodb://127.0.0.1:27018/pizza_pipeline?replicaSet=rs0&directConnection=true` and run `npm run check:full` after installing Chromium as described in the README.
+
+Use `npm run db:stop` to stop without deleting data. Re-running `db:up` reuses the volume. Inspect failures with `docker compose ps` and `docker compose logs mongo`.
+
+### Existing manual container on port 27017
+
 If you have a standalone `pizza-mongo` container with data to keep, stop it and copy its data into the replica set's volume before starting the new container. Run this migration once, with a fresh `pizza-mongo-rs-data` volume:
 
 ```powershell
