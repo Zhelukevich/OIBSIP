@@ -2,13 +2,21 @@ import { api } from "./api";
 import type { Currency, Order } from "../types";
 
 export async function openPayuPayment(orderId: string, signal: AbortSignal) {
-  const { data } = await api.post<{ redirectUrl: string }>("/payments/payu/create", { orderId }, { signal });
+  const { data } = await api.post<{ redirectUrl: string }>(
+    "/payments/payu/create",
+    { orderId },
+    { signal },
+  );
   signal.throwIfAborted();
   window.location.assign(data.redirectUrl);
 }
 
 export async function verifyPayuPayment(orderId: string, signal: AbortSignal) {
-  const { data } = await api.post<{ order: Order }>("/payments/payu/verify", { orderId }, { signal });
+  const { data } = await api.post<{ order: Order }>(
+    "/payments/payu/verify",
+    { orderId },
+    { signal },
+  );
   return data.order;
 }
 
@@ -64,9 +72,12 @@ function loadCheckout() {
 export async function openPayment(orderId: string, signal: AbortSignal) {
   const RazorpayCheckout = await loadCheckout();
   signal.throwIfAborted();
-  const { data } = await api.post<{ keyId: string; paymentOrderId: string; amount: number; currency: Currency }>(
-    "/payments/create", { orderId }, { signal },
-  );
+  const { data } = await api.post<{
+    keyId: string;
+    paymentOrderId: string;
+    amount: number;
+    currency: Currency;
+  }>("/payments/create", { orderId }, { signal });
   signal.throwIfAborted();
 
   return new Promise<PaymentResponse | null>((resolve) => {

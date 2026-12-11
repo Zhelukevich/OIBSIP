@@ -4,7 +4,11 @@ import { PageContainer } from "../../components/PageContainer";
 import "../../styles/auth.css";
 
 export function AuthLayout({
-  title, backTo, backLabel, backState, children,
+  title,
+  backTo,
+  backLabel,
+  backState,
+  children,
 }: {
   title: string;
   backTo: string;

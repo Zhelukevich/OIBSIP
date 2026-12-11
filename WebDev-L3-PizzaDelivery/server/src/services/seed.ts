@@ -25,20 +25,23 @@ export async function seedInventory() {
     ["vegetable", "Olive", 100],
     ["vegetable", "Corn", 100],
   ] as const;
-  await Promise.all(catalog.map(([type, name, quantity]) =>
-    Inventory.updateOne(
-      { type, name },
-      { $setOnInsert: { type, name, quantity, threshold: 20, isActive: true } },
-      { upsert: true },
+  await Promise.all(
+    catalog.map(([type, name, quantity]) =>
+      Inventory.updateOne(
+        { type, name },
+        { $setOnInsert: { type, name, quantity, threshold: 20, isActive: true } },
+        { upsert: true },
+      ),
     ),
-  ));
+  );
 }
 
 export async function seedAdministrator() {
   const email = getAdminEmail();
   if (!email) return;
 
-  const conflictMessage = "ADMIN_EMAIL belongs to a customer account. Configure a different administrator email.";
+  const conflictMessage =
+    "ADMIN_EMAIL belongs to a customer account. Configure a different administrator email.";
   const existing = await User.findOne({ email }).select("role");
   if (existing) {
     if (existing.role !== "admin") throw new ConfigurationError(conflictMessage);
@@ -47,7 +50,9 @@ export async function seedAdministrator() {
 
   const password = process.env.ADMIN_PASSWORD;
   if (!password || password.length < 8 || password === "Admin123!") {
-    throw new ConfigurationError("Set an explicit ADMIN_PASSWORD of at least 8 characters before creating the initial administrator");
+    throw new ConfigurationError(
+      "Set an explicit ADMIN_PASSWORD of at least 8 characters before creating the initial administrator",
+    );
   }
   try {
     await User.create({
@@ -59,6 +64,7 @@ export async function seedAdministrator() {
     });
   } catch (error) {
     if (!isDuplicateKey(error)) throw error;
-    if (!await User.exists({ email, role: "admin" })) throw new ConfigurationError(conflictMessage);
+    if (!(await User.exists({ email, role: "admin" })))
+      throw new ConfigurationError(conflictMessage);
   }
 }

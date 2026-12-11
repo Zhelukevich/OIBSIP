@@ -18,7 +18,9 @@ Run these commands from `WebDev-L3-PizzaDelivery/`.
 
 ## Coding Style and Naming
 
-Use TypeScript, two-space indentation, double quotes, and semicolons. Use PascalCase for React components and Mongoose models, camelCase for functions, and `<feature>.routes.ts` for Express route modules. Include `.js` extensions on relative server imports for NodeNext resolution. Follow nearby formatting. The project has no lint script or formatter configuration.
+Use TypeScript, two-space indentation, double quotes, and semicolons. Use PascalCase for React components and Mongoose models, camelCase for functions, and `<feature>.routes.ts` for Express route modules. Include `.js` extensions on relative server imports for NodeNext resolution.
+
+Run `npm run lint` for ESLint and `npm run format:check` for Prettier. Use `npm run lint:fix` and `npm run format` to apply automatic fixes across the configured files. To format individual files, pass their paths to `npm exec -- prettier --write`.
 
 ## Codex Workflow
 
@@ -47,7 +49,7 @@ Use the main Codex agent to own every implementation task from planning through 
 
 ## Testing
 
-Use `npm test` for the server suite, `npm run test:client` for a single Vitest run, and `npm run check` for the build and both suites. For order reservation or transaction changes, include the live MongoDB suite when a local replica set is available. See the [README test setup](README.md#build-and-tests).
+Use `npm test` for the server suite and `npm run test:client` for a single Vitest run. `npm run check` runs linting and formatting checks, then builds both packages and runs both suites. For order reservation or transaction changes, include the live MongoDB suite when a local replica set is available. See the [README test setup](README.md#build-and-tests).
 
 Add server cases in `server/tests/unit/` or `server/tests/integration/` as `*.test.js` and client cases in `client/tests/` as `*.test.ts` or `*.test.tsx`. Report the checks that ran and any skipped integration or browser checks that cover the change.
 

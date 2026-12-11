@@ -15,7 +15,11 @@ test("password recovery emails a link and accepts an active token only once", as
 
   const email = "fan@example.test";
   const oldPassword = "original-password";
-  const account = new User({ name: "Pizza fan", email, passwordHash: await bcrypt.hash(oldPassword, 4) });
+  const account = new User({
+    name: "Pizza fan",
+    email,
+    passwordHash: await bcrypt.hash(oldPassword, 4),
+  });
   const sent = [];
   t.mock.method(nodemailer, "createTransport", (options) => {
     assert.equal(options.secure, true);
@@ -25,7 +29,9 @@ test("password recovery emails a link and accepts an active token only once", as
   const matchesResetToken = (filter) =>
     account.passwordResetTokenHash === filter.passwordResetTokenHash &&
     account.passwordResetExpires > filter.passwordResetExpires.$gt;
-  t.mock.method(User, "exists", async (filter) => matchesResetToken(filter) ? { _id: account._id } : null);
+  t.mock.method(User, "exists", async (filter) =>
+    matchesResetToken(filter) ? { _id: account._id } : null,
+  );
   t.mock.method(User, "updateOne", async (filter, update) => {
     const matches = filter.email ? account.email === filter.email : matchesResetToken(filter);
     if (!matches) return { matchedCount: 0, modifiedCount: 0 };
@@ -34,18 +40,19 @@ test("password recovery emails a link and accepts an active token only once", as
     return { matchedCount: 1, modifiedCount: 1 };
   });
   t.mock.method(User, "findOne", (filter) => ({
-    select: async () => account.email === filter.email ? account : null,
+    select: async () => (account.email === filter.email ? account : null),
   }));
 
   const app = createApp();
   const server = app.listen(0, "127.0.0.1");
   t.after(() => new Promise((resolve) => server.close(resolve)));
   await once(server, "listening");
-  const post = (path, body) => fetch(`http://127.0.0.1:${server.address().port}/api/auth/${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-  });
+  const post = (path, body) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api/auth/${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
 
   const unknown = await post("forgot-password", { email: "unknown@example.test" });
   const known = await post("forgot-password", { email: email.toUpperCase() });

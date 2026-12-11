@@ -4,7 +4,9 @@ export function canSendEmail() {
   return Boolean(process.env.SMTP_HOST && (process.env.EMAIL_FROM || process.env.SMTP_USER));
 }
 
-export async function sendEmail(message: Pick<nodemailer.SendMailOptions, "to" | "subject" | "text" | "html">) {
+export async function sendEmail(
+  message: Pick<nodemailer.SendMailOptions, "to" | "subject" | "text" | "html">,
+) {
   const port = Number(process.env.SMTP_PORT) || 587;
   const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,

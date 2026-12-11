@@ -21,9 +21,10 @@ async function start() {
   await seedAdministrator();
   await seedInventory();
 
-  const clientDist = process.env.SERVE_CLIENT === "true"
-    ? fileURLToPath(new URL("../../client/dist/", import.meta.url))
-    : undefined;
+  const clientDist =
+    process.env.SERVE_CLIENT === "true"
+      ? fileURLToPath(new URL("../../client/dist/", import.meta.url))
+      : undefined;
   const app = createApp(clientOrigin, clientDist);
   const httpServer = createServer(app);
   const io = attachOrderSockets(httpServer, app, clientOrigin);

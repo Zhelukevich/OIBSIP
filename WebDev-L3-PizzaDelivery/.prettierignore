@@ -1,0 +1,13 @@
+/.agents/
+/.codex/
+/.playwright-mcp/
+/.venv/
+**/.turbo/
+**/build/
+**/coverage/
+**/dist/
+client/playwright-report/
+client/public/
+client/test-results/
+graphify-out/
+package-lock.json

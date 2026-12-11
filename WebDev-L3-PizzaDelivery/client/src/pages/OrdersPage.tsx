@@ -9,17 +9,24 @@ import type { Order } from "../types";
 const ordersRefreshInterval = 15000;
 
 type OrdersState =
-  | { status: "loading" }
-  | { status: "error" }
-  | { status: "loaded"; orders: Order[] };
+  { status: "loading" } | { status: "error" } | { status: "loaded"; orders: Order[] };
 
 export function OrderHistory({ state, onRetry }: { state: OrdersState; onRetry: () => void }) {
-  if (state.status === "loading") return <p className="text-muted" role="status">Loading orders…</p>;
+  if (state.status === "loading")
+    return (
+      <p className="text-muted" role="status">
+        Loading orders…
+      </p>
+    );
   if (state.status === "error") {
     return (
       <div className="grid justify-items-start gap-3">
-        <p className="text-danger" role="alert">Could not load your orders.</p>
-        <Button variant="outline" onClick={onRetry}>Try again</Button>
+        <p className="text-danger" role="alert">
+          Could not load your orders.
+        </p>
+        <Button variant="outline" onClick={onRetry}>
+          Try again
+        </Button>
       </div>
     );
   }
@@ -27,7 +34,9 @@ export function OrderHistory({ state, onRetry }: { state: OrdersState; onRetry: 
     return (
       <div className="counter-panel order-empty">
         <p>No orders yet.</p>
-        <ButtonLink to="/#menu">Browse pizzas <span aria-hidden="true">→</span></ButtonLink>
+        <ButtonLink to="/#menu">
+          Browse pizzas <span aria-hidden="true">→</span>
+        </ButtonLink>
       </div>
     );
   }
@@ -41,8 +50,12 @@ export function OrderHistory({ state, onRetry }: { state: OrdersState; onRetry: 
               <strong>Order #{order._id.slice(-6)}</strong>
               <p>{formatPrice(order.total, order.currency ?? "INR")}</p>
             </div>
-            <span className="order-status" data-status={order.status}>{order.status.replaceAll("_", " ")}</span>
-            <span className="order-card__arrow" aria-hidden="true">↗</span>
+            <span className="order-status" data-status={order.status}>
+              {order.status.replaceAll("_", " ")}
+            </span>
+            <span className="order-card__arrow" aria-hidden="true">
+              ↗
+            </span>
           </Link>
         </li>
       ))}
@@ -65,7 +78,7 @@ export function OrdersPage() {
         if (!signal.aborted) setState({ status: "loaded", orders: data.orders });
       } catch {
         if (!signal.aborted) {
-          setState((current) => current.status === "loaded" ? current : { status: "error" });
+          setState((current) => (current.status === "loaded" ? current : { status: "error" }));
         }
       } finally {
         if (!signal.aborted) refreshTimer = window.setTimeout(loadOrders, ordersRefreshInterval);

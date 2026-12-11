@@ -16,9 +16,20 @@
     "test": "npm test --workspace server",
     "test:client": "npm test --workspace client -- --run",
     "test:e2e": "npm run test:e2e --workspace client",
-    "check": "npm run build && npm test && npm run test:client"
+    "lint": "eslint client server eslint.config.mjs --max-warnings 0",
+    "lint:fix": "npm run lint -- --fix",
+    "format": "prettier --write eslint.config.mjs .prettierrc.json package.json \"{client,server}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json}\"",
+    "format:check": "prettier --check eslint.config.mjs .prettierrc.json package.json \"{client,server}/**/*.{js,cjs,mjs,jsx,ts,cts,mts,tsx,json}\"",
+    "check": "npm run lint && npm run format:check && npm run build && npm test && npm run test:client"
   },
   "devDependencies": {
-    "turbo": "2.11.14"
+    "@eslint/js": "10.0.1",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.15.0",
+    "prettier": "3.10.2",
+    "turbo": "2.11.14",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.75.0"
   }
 }

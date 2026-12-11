@@ -32,6 +32,6 @@
     "@types/node-cron": "^3.0.11",
     "@types/nodemailer": "^6.4.17",
     "tsx": "^4.19.2",
-    "typescript": "latest"
+    "typescript": "7.0.2"
   }
 }

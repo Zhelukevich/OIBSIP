@@ -23,31 +23,45 @@ export const paymentWebhook = asyncHandler(async (request, response) => {
   response.sendStatus(204);
 });
 
-paymentRouter.post("/create", asyncHandler(async (request: AuthRequest, response) => {
-  const parsed = checkoutSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Order ID is required");
-  response.json(await createCheckout(parsed.data.orderId, request.user!.id));
-}));
+paymentRouter.post(
+  "/create",
+  asyncHandler(async (request: AuthRequest, response) => {
+    const parsed = checkoutSchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Order ID is required");
+    response.json(await createCheckout(parsed.data.orderId, request.user!.id));
+  }),
+);
 
-paymentRouter.post("/verify", asyncHandler(async (request: AuthRequest, response) => {
-  const parsed = verificationSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Invalid payment verification payload");
-  const { orderId, ...payment } = parsed.data;
-  const { order, changed } = await confirmPayment(orderId, request.user!.id, payment);
-  if (changed) publishOrderStatus(request.app, order);
-  response.json({ order });
-}));
+paymentRouter.post(
+  "/verify",
+  asyncHandler(async (request: AuthRequest, response) => {
+    const parsed = verificationSchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Invalid payment verification payload");
+    const { orderId, ...payment } = parsed.data;
+    const { order, changed } = await confirmPayment(orderId, request.user!.id, payment);
+    if (changed) publishOrderStatus(request.app, order);
+    response.json({ order });
+  }),
+);
 
-paymentRouter.post("/payu/create", asyncHandler(async (request: AuthRequest, response) => {
-  const parsed = checkoutSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Order ID is required");
-  response.json(await createPayuCheckout(parsed.data.orderId, request.user!.id, request.ip ?? "127.0.0.1"));
-}));
+paymentRouter.post(
+  "/payu/create",
+  asyncHandler(async (request: AuthRequest, response) => {
+    const parsed = checkoutSchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Order ID is required");
+    response.json(
+      await createPayuCheckout(parsed.data.orderId, request.user!.id, request.ip ?? "127.0.0.1"),
+    );
+  }),
+);
 
-paymentRouter.post("/payu/verify", asyncHandler(async (request: AuthRequest, response) => {
-  const parsed = checkoutSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Order ID is required");
-  const { order, changed } = await confirmPayuPayment(parsed.data.orderId, request.user!.id);
-  if (changed) publishOrderStatus(request.app, order);
-  response.json({ order });
-}));
+paymentRouter.post(
+  "/payu/verify",
+  asyncHandler(async (request: AuthRequest, response) => {
+    const parsed = checkoutSchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Order ID is required");
+    const { order, changed } = await confirmPayuPayment(parsed.data.orderId, request.user!.id);
+    if (changed) publishOrderStatus(request.app, order);
+    response.json({ order });
+  }),
+);

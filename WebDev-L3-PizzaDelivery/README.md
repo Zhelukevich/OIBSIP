@@ -16,7 +16,7 @@ A pizza ordering and inventory management app with a React/Vite frontend and an 
 
 ## Local development
 
-Use Node.js 22, npm, and Docker. From the Pizza Delivery project directory, install dependencies and create the local configuration if `server/.env.development` is missing.
+Use Node.js 22.13.0 or a later 22.x release, npm, and Docker. From the Pizza Delivery project directory, install dependencies and create the local configuration if `server/.env.development` is missing.
 
 ```powershell
 npm ci
@@ -49,7 +49,7 @@ Existing USD and INR orders continue to use the Razorpay flow. To create new Raz
 npm run check
 ```
 
-This builds and type-checks both packages, then runs the server and client test suites. For targeted checks, use `npm run typecheck`, `npm test` for the server, or `npm run test:client` for the client.
+This runs ESLint and checks Prettier formatting, builds and type-checks both packages, and runs the server and client test suites. For targeted checks, use `npm run lint`, `npm run format:check`, `npm run typecheck`, `npm test` for the server, or `npm run test:client` for the client.
 
 To include the live MongoDB reservation test and run the browser smoke tests, start the [local replica set](docs/server/DOCKER.md). Use a dedicated test database for browser runs. The reservation suite creates its own temporary database.
 

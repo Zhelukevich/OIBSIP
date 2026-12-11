@@ -16,7 +16,11 @@ function setEnvironment(t, values) {
 
 test("development can start with local defaults", (t) => {
   setEnvironment(t, {
-    NODE_ENV: "development", JWT_SECRET: undefined, CLIENT_URL: undefined, MONGODB_URI: undefined, PORT: undefined,
+    NODE_ENV: "development",
+    JWT_SECRET: undefined,
+    CLIENT_URL: undefined,
+    MONGODB_URI: undefined,
+    PORT: undefined,
   });
 
   assert.deepEqual(getServerConfig(), {
@@ -28,11 +32,18 @@ test("development can start with local defaults", (t) => {
 
 test("production requires explicit credentials and endpoints", (t) => {
   setEnvironment(t, {
-    NODE_ENV: "production", JWT_SECRET: undefined, CLIENT_URL: undefined, MONGODB_URI: undefined, PORT: "8080",
+    NODE_ENV: "production",
+    JWT_SECRET: undefined,
+    CLIENT_URL: undefined,
+    MONGODB_URI: undefined,
+    PORT: "8080",
   });
 
-  const rejects = (variable) => assert.throws(getServerConfig, (error) =>
-    error instanceof ConfigurationError && error.message.includes(variable));
+  const rejects = (variable) =>
+    assert.throws(
+      getServerConfig,
+      (error) => error instanceof ConfigurationError && error.message.includes(variable),
+    );
 
   rejects("JWT_SECRET");
   process.env.JWT_SECRET = "change-me";

@@ -8,7 +8,9 @@ import { objectIdSchema } from "../schemas/ids.js";
 import { verifyToken, type Identity } from "../services/tokens.js";
 
 type ClientEvents = { "order:join": (orderId: unknown) => void };
-type ServerEvents = { "order.statusChanged": (event: { orderId: string; status: OrderStatus }) => void };
+type ServerEvents = {
+  "order.statusChanged": (event: { orderId: string; status: OrderStatus }) => void;
+};
 type OrderSocket = Server<ClientEvents, ServerEvents, Record<never, never>, { user: Identity }>;
 
 export function attachOrderSockets(httpServer: HttpServer, app: Application, clientOrigin: string) {
@@ -31,7 +33,8 @@ export function attachOrderSockets(httpServer: HttpServer, app: Application, cli
       const parsed = objectIdSchema.safeParse(orderId);
       if (!parsed.success) return;
       const user = socket.data.user;
-      const filter = user.role === "admin" ? { _id: parsed.data } : { _id: parsed.data, user: user.id };
+      const filter =
+        user.role === "admin" ? { _id: parsed.data } : { _id: parsed.data, user: user.id };
       try {
         const order = await Order.exists(filter);
         if (order && socket.connected) await socket.join(`order:${order._id}`);
@@ -43,7 +46,10 @@ export function attachOrderSockets(httpServer: HttpServer, app: Application, cli
   return io;
 }
 
-export function publishOrderStatus(app: Application, order: { _id: Types.ObjectId; status?: OrderStatus | null }) {
+export function publishOrderStatus(
+  app: Application,
+  order: { _id: Types.ObjectId; status?: OrderStatus | null },
+) {
   const io: OrderSocket | undefined = app.get("io");
   if (order.status) {
     const orderId = order._id.toString();

@@ -4,7 +4,11 @@ import { getAdminEmail, getClientUrl } from "../config.js";
 import { HttpError, isDuplicateKey, logFailure } from "../middleware/errors.js";
 import { User, type UserDocument } from "../models/User.js";
 import { canSendEmail, sendEmail } from "./email.js";
-import { createEmailVerification, hashVerificationToken, sendVerificationEmail } from "./emailVerification.js";
+import {
+  createEmailVerification,
+  hashVerificationToken,
+  sendVerificationEmail,
+} from "./emailVerification.js";
 import { signToken } from "./tokens.js";
 
 function requireVerificationDelivery() {
@@ -13,7 +17,15 @@ function requireVerificationDelivery() {
   }
 }
 
-export async function registerAccount({ name, email, password }: { name: string; email: string; password: string }) {
+export async function registerAccount({
+  name,
+  email,
+  password,
+}: {
+  name: string;
+  email: string;
+  password: string;
+}) {
   if (email === getAdminEmail()) throw new HttpError(409, "Email is already registered");
   requireVerificationDelivery();
   const verification = createEmailVerification();
@@ -36,8 +48,16 @@ export async function registerAccount({ name, email, password }: { name: string;
   }
 }
 
-function accountDetails(user: Pick<UserDocument, "_id" | "name" | "email" | "role" | "emailVerified">) {
-  return { id: user._id.toString(), name: user.name, email: user.email, role: user.role, emailVerified: user.emailVerified };
+function accountDetails(
+  user: Pick<UserDocument, "_id" | "name" | "email" | "role" | "emailVerified">,
+) {
+  return {
+    id: user._id.toString(),
+    name: user.name,
+    email: user.email,
+    role: user.role,
+    emailVerified: user.emailVerified,
+  };
 }
 
 export async function getAccount(userId: string) {
@@ -58,14 +78,17 @@ export async function login(email: string, password: string, adminOnly = false) 
 }
 
 export async function verifyEmail(token: string) {
-  const result = await User.updateOne({
-    emailVerified: false,
-    emailVerificationTokenHash: hashVerificationToken(token),
-    emailVerificationExpires: { $gt: new Date() },
-  }, {
-    $set: { emailVerified: true },
-    $unset: { emailVerificationTokenHash: 1, emailVerificationExpires: 1 },
-  });
+  const result = await User.updateOne(
+    {
+      emailVerified: false,
+      emailVerificationTokenHash: hashVerificationToken(token),
+      emailVerificationExpires: { $gt: new Date() },
+    },
+    {
+      $set: { emailVerified: true },
+      $unset: { emailVerificationTokenHash: 1, emailVerificationExpires: 1 },
+    },
+  );
   if (result.modifiedCount === 0) throw new HttpError(400, "Invalid or expired verification token");
 }
 
@@ -97,12 +120,15 @@ export async function requestPasswordReset(email: string) {
   const token = randomBytes(32).toString("hex");
   const resetUrl = new URL("/reset-password", getClientUrl());
   resetUrl.hash = new URLSearchParams({ token }).toString();
-  const result = await User.updateOne({ email }, {
-    $set: {
-      passwordResetTokenHash: hashResetToken(token),
-      passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
+  const result = await User.updateOne(
+    { email },
+    {
+      $set: {
+        passwordResetTokenHash: hashResetToken(token),
+        passwordResetExpires: new Date(Date.now() + 60 * 60 * 1000),
+      },
     },
-  });
+  );
   if (result.matchedCount === 0) return;
   try {
     await sendEmail({
@@ -122,7 +148,8 @@ export async function resetPassword(token: string, password: string) {
     passwordResetTokenHash,
     passwordResetExpires: { $gt: new Date() },
   });
-  if (!await User.exists(matchActiveToken())) throw new HttpError(400, "Invalid or expired reset token");
+  if (!(await User.exists(matchActiveToken())))
+    throw new HttpError(400, "Invalid or expired reset token");
   const passwordHash = await bcrypt.hash(password, 12);
   const result = await User.updateOne(matchActiveToken(), {
     $set: { passwordHash },

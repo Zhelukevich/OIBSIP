@@ -14,11 +14,18 @@ export function createApp(clientOrigin = new URL(getClientUrl()).origin, clientD
   const app = express();
   app.disable("x-powered-by");
   app.use(cors({ origin: clientOrigin, credentials: true }));
-  app.post("/api/payments/webhook", express.raw({ type: "application/json", limit: "1mb" }), paymentWebhook);
+  app.post(
+    "/api/payments/webhook",
+    express.raw({ type: "application/json", limit: "1mb" }),
+    paymentWebhook,
+  );
   app.use(express.json({ limit: "1mb" }));
 
   app.get("/api/health", (_request, response) => {
-    response.json({ status: "ok", database: mongoose.connection.readyState === 1 ? "connected" : "disconnected" });
+    response.json({
+      status: "ok",
+      database: mongoose.connection.readyState === 1 ? "connected" : "disconnected",
+    });
   });
   app.use("/api/auth", authRouter);
   app.use("/api/catalog", catalogRouter);
@@ -33,8 +40,13 @@ export function createApp(clientOrigin = new URL(getClientUrl()).origin, clientD
       response.sendFile("index.html", { root: clientDist });
     });
     app.use((request, response, next) => {
-      if (request.path === "/api" || request.path.startsWith("/api/") ||
-        request.path === "/socket.io" || request.path.startsWith("/socket.io/")) return next();
+      if (
+        request.path === "/api" ||
+        request.path.startsWith("/api/") ||
+        request.path === "/socket.io" ||
+        request.path.startsWith("/socket.io/")
+      )
+        return next();
       clientRouter(request, response, next);
     });
   }

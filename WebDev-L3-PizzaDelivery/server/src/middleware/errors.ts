@@ -1,7 +1,11 @@
 import type { ErrorRequestHandler, RequestHandler } from "express";
 
 export class HttpError extends Error {
-  constructor(readonly status: number, message: string, readonly errors?: unknown) {
+  constructor(
+    readonly status: number,
+    message: string,
+    readonly errors?: unknown,
+  ) {
     super(message);
   }
 }

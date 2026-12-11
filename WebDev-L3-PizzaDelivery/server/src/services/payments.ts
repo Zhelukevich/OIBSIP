@@ -33,7 +33,10 @@ async function razorpayRequest(path: string, options?: RequestInit): Promise<unk
   headers.set("Authorization", `Basic ${Buffer.from(`${keyId}:${secret}`).toString("base64")}`);
   try {
     const response = await fetch(`https://api.razorpay.com/v1/${path}`, {
-      ...options, headers, signal: AbortSignal.timeout(5000), redirect: "error",
+      ...options,
+      headers,
+      signal: AbortSignal.timeout(5000),
+      redirect: "error",
     });
     if (!response.ok) throw new Error(`Razorpay returned HTTP ${response.status}`);
     return await response.json();
@@ -58,8 +61,10 @@ export async function createCheckout(orderId: string, userId: string) {
   const order = await Order.findOne(filter);
   if (!order) throw new HttpError(404, "Order not found");
   if (order.currency === "PLN") throw new HttpError(409, "This order uses PayU sandbox");
-  if (order.status !== "AWAITING_PAYMENT") throw new HttpError(409, "Order is not awaiting payment");
-  if (order.createdAt <= reservationCutoff()) throw new HttpError(409, "Order reservation has expired");
+  if (order.status !== "AWAITING_PAYMENT")
+    throw new HttpError(409, "Order is not awaiting payment");
+  if (order.createdAt <= reservationCutoff())
+    throw new HttpError(409, "Order reservation has expired");
   const keyId = process.env.RAZORPAY_KEY_ID;
   const secret = process.env.RAZORPAY_KEY_SECRET;
   if (!keyId || !secret) throw new HttpError(503, "Razorpay is not configured");
@@ -72,20 +77,33 @@ export async function createCheckout(orderId: string, userId: string) {
   const razorpay = new Razorpay({ key_id: keyId, key_secret: secret });
   let paymentOrderId: string;
   try {
-    const paymentOrder = await razorpay.orders.create({ amount, currency, receipt: order._id.toString() });
+    const paymentOrder = await razorpay.orders.create({
+      amount,
+      currency,
+      receipt: order._id.toString(),
+    });
     paymentOrderId = paymentOrder.id;
   } catch (error) {
     logFailure("Razorpay order creation failed", error);
     throw new HttpError(502, "Unable to start payment. Try again later.");
   }
   const updated = await Order.findOneAndUpdate(
-    { ...filter, status: "AWAITING_PAYMENT", razorpayOrderId: null, createdAt: { $gt: reservationCutoff() } },
+    {
+      ...filter,
+      status: "AWAITING_PAYMENT",
+      razorpayOrderId: null,
+      createdAt: { $gt: reservationCutoff() },
+    },
     { $set: { razorpayOrderId: paymentOrderId } },
     { new: true },
   );
   if (updated) return { keyId, paymentOrderId, amount, currency };
 
-  const current = await Order.findOne({ ...filter, status: "AWAITING_PAYMENT", createdAt: { $gt: reservationCutoff() } });
+  const current = await Order.findOne({
+    ...filter,
+    status: "AWAITING_PAYMENT",
+    createdAt: { $gt: reservationCutoff() },
+  });
   if (!current?.razorpayOrderId) throw new HttpError(409, "Order is not awaiting payment");
   return { keyId, paymentOrderId: current.razorpayOrderId, amount, currency };
 }
@@ -100,15 +118,27 @@ export async function confirmPayment(orderId: string, userId: string, payment: P
   if (!order.razorpayOrderId || order.razorpayOrderId !== payment.razorpayOrderId) {
     throw new HttpError(400, "Invalid payment signature");
   }
-  if (!signatureMatches(`${order.razorpayOrderId}|${payment.razorpayPaymentId}`, secret, payment.razorpaySignature)) {
+  if (
+    !signatureMatches(
+      `${order.razorpayOrderId}|${payment.razorpayPaymentId}`,
+      secret,
+      payment.razorpaySignature,
+    )
+  ) {
     throw new HttpError(400, "Invalid payment signature");
   }
 
   if (order.razorpayPaymentId === payment.razorpayPaymentId) return { order, changed: false };
-  const providerPayment = await razorpayRequest(`payments/${encodeURIComponent(payment.razorpayPaymentId)}`);
-  const refunded = z.object({
-    id: z.literal(payment.razorpayPaymentId), order_id: z.literal(order.razorpayOrderId), status: z.literal("refunded"),
-  }).safeParse(providerPayment);
+  const providerPayment = await razorpayRequest(
+    `payments/${encodeURIComponent(payment.razorpayPaymentId)}`,
+  );
+  const refunded = z
+    .object({
+      id: z.literal(payment.razorpayPaymentId),
+      order_id: z.literal(order.razorpayOrderId),
+      status: z.literal("refunded"),
+    })
+    .safeParse(providerPayment);
   if (order.status === "PAYMENT_FAILED" && refunded.success) {
     throw new HttpError(409, "The reservation expired and the payment was refunded");
   }
@@ -125,26 +155,35 @@ export async function confirmPayment(orderId: string, userId: string, payment: P
 
 async function recordCapturedPayment(order: StoredOrder, payment: CapturedPayment) {
   const { amount, currency } = paymentAmount(order);
-  if (payment.order_id !== order.razorpayOrderId || payment.amount !== amount || payment.currency !== currency) {
+  if (
+    payment.order_id !== order.razorpayOrderId ||
+    payment.amount !== amount ||
+    payment.currency !== currency
+  ) {
     throw new HttpError(409, "Payment does not match the order");
   }
   if (order.razorpayPaymentId === payment.id) return { order, changed: false };
   if (payment.amount_refunded > 0) throw new HttpError(409, "Payment already has a refund");
 
   const filter = { _id: order._id, razorpayOrderId: payment.order_id };
-  const updated = await Order.findOneAndUpdate({
-    ...filter,
-    status: "AWAITING_PAYMENT",
-    razorpayPaymentId: null,
-  }, {
-    $set: { status: "RECEIVED", razorpayPaymentId: payment.id },
-    $push: { statusHistory: { status: "RECEIVED", changedAt: new Date() } },
-  }, { new: true, runValidators: true });
+  const updated = await Order.findOneAndUpdate(
+    {
+      ...filter,
+      status: "AWAITING_PAYMENT",
+      razorpayPaymentId: null,
+    },
+    {
+      $set: { status: "RECEIVED", razorpayPaymentId: payment.id },
+      $push: { statusHistory: { status: "RECEIVED", changedAt: new Date() } },
+    },
+    { new: true, runValidators: true },
+  );
   if (updated) return { order: updated, changed: true };
 
   const current = await Order.findOne(filter);
   if (current?.razorpayPaymentId === payment.id) return { order: current, changed: false };
-  if (current?.status !== "PAYMENT_FAILED") throw new HttpError(409, "Order is not awaiting payment");
+  if (current?.status !== "PAYMENT_FAILED")
+    throw new HttpError(409, "Order is not awaiting payment");
 
   // A competing expiry committed first. Keep the released stock and refund the capture.
   const receipt = `expired_${payment.id}`;
@@ -160,13 +199,22 @@ async function recordCapturedPayment(order: StoredOrder, payment: CapturedPaymen
 }
 
 export async function reconcileExpiredReservation(order: StoredOrder, cutoff: Date) {
-  if (order.payuCheckout?.orderId) return reconcilePayuReservation(order, cutoff, order.payuCheckout.orderId);
+  if (order.payuCheckout?.orderId)
+    return reconcilePayuReservation(order, cutoff, order.payuCheckout.orderId);
   if (order.razorpayOrderId) {
-    const response = await razorpayRequest(`orders/${encodeURIComponent(order.razorpayOrderId)}/payments`);
-    const { items } = z.object({
-      items: z.array(z.looseObject({ status: z.string(), amount_refunded: z.number().nonnegative() })),
-    }).parse(response);
-    const captured = items.find((payment) => payment.status === "captured" && !payment.amount_refunded);
+    const response = await razorpayRequest(
+      `orders/${encodeURIComponent(order.razorpayOrderId)}/payments`,
+    );
+    const { items } = z
+      .object({
+        items: z.array(
+          z.looseObject({ status: z.string(), amount_refunded: z.number().nonnegative() }),
+        ),
+      })
+      .parse(response);
+    const captured = items.find(
+      (payment) => payment.status === "captured" && !payment.amount_refunded,
+    );
     if (captured) {
       const result = await recordCapturedPayment(order, capturedPaymentSchema.parse(captured));
       return result.changed ? result.order : null;
@@ -176,7 +224,9 @@ export async function reconcileExpiredReservation(order: StoredOrder, cutoff: Da
 }
 
 const capturedEventSchema = z.object({
-  payload: z.object({ payment: z.object({ entity: z.looseObject({ order_id: z.string().min(1).nullish() }) }) }),
+  payload: z.object({
+    payment: z.object({ entity: z.looseObject({ order_id: z.string().min(1).nullish() }) }),
+  }),
 });
 
 export async function handlePaymentWebhook(body: unknown, signature: string) {

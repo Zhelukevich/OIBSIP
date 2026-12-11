@@ -4,8 +4,16 @@ export const ingredientPrice = 3;
 const cartKey = "slice_cart";
 const money = {
   USD: new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }),
-  PLN: new Intl.NumberFormat("en-US", { style: "currency", currency: "PLN", currencyDisplay: "code" }),
-  INR: new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }),
+  PLN: new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "PLN",
+    currencyDisplay: "code",
+  }),
+  INR: new Intl.NumberFormat("en-IN", {
+    style: "currency",
+    currency: "INR",
+    maximumFractionDigits: 0,
+  }),
 };
 
 export function formatPrice(value: number, currency: Currency = "USD") {
@@ -53,8 +61,7 @@ export const menu = [
 ] satisfies Array<{ id: string; name: string; description: string; recipe: Ingredient[] }>;
 
 export type PizzaSelection =
-  | { kind: "menu"; id: string }
-  | { kind: "custom"; ingredientIds: string[] };
+  { kind: "menu"; id: string } | { kind: "custom"; ingredientIds: string[] };
 
 export type CartLine = { pizza: PizzaSelection; quantity: number };
 
@@ -72,9 +79,9 @@ export function readCart(): CartLine[] {
       return pizza?.kind === "menu"
         ? menu.some(({ id }) => id === pizza.id)
         : pizza?.kind === "custom" &&
-          Array.isArray(pizza.ingredientIds) &&
-          pizza.ingredientIds.length >= 4 &&
-          pizza.ingredientIds.every((id: unknown) => typeof id === "string");
+            Array.isArray(pizza.ingredientIds) &&
+            pizza.ingredientIds.length >= 4 &&
+            pizza.ingredientIds.every((id: unknown) => typeof id === "string");
     });
   } catch {
     return [];
@@ -94,7 +101,9 @@ export function updateCart(cart: CartLine[], pizza: PizzaSelection, amount: numb
   const previous = cart.find((line) => pizzaKey(line.pizza) === key);
   if (!previous) return amount > 0 ? [...cart, { pizza, quantity: amount }] : cart;
   const quantity = previous.quantity + amount;
-  return cart.flatMap((line) => line === previous ? quantity > 0 ? [{ pizza, quantity }] : [] : [line]);
+  return cart.flatMap((line) =>
+    line === previous ? (quantity > 0 ? [{ pizza, quantity }] : []) : [line],
+  );
 }
 
 export function describePizza(pizza: PizzaSelection, catalog: InventoryItem[]) {
@@ -105,7 +114,9 @@ export function describePizza(pizza: PizzaSelection, catalog: InventoryItem[]) {
       price: item.recipe.length * ingredientPrice,
       image: `/pizza/${item.id}.webp`,
       details: item.description,
-      ingredients: item.recipe.map(({ type, name }) => catalog.find((entry) => entry.type === type && entry.name === name)),
+      ingredients: item.recipe.map(({ type, name }) =>
+        catalog.find((entry) => entry.type === type && entry.name === name),
+      ),
     };
   }
   const ingredients = pizza.ingredientIds.map((id) => catalog.find((entry) => entry._id === id));
@@ -113,7 +124,7 @@ export function describePizza(pizza: PizzaSelection, catalog: InventoryItem[]) {
     name: "Build Your Own",
     price: pizza.ingredientIds.length * ingredientPrice,
     image: undefined,
-    details: ingredients.flatMap((entry) => entry ? [entry.name] : []).join(", "),
+    details: ingredients.flatMap((entry) => (entry ? [entry.name] : [])).join(", "),
     ingredients,
   };
 }

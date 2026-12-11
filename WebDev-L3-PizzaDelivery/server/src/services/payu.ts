@@ -14,10 +14,15 @@ const providerError = () => new HttpError(502, "PayU sandbox is unavailable. Try
 
 type StoredOrder = InstanceType<typeof Order>;
 
-const tokenSchema = z.object({ access_token: z.string().min(1), expires_in: z.number().positive() });
+const tokenSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: z.number().positive(),
+});
 const checkoutSchema = z.object({
   orderId: z.string().min(1),
-  redirectUri: z.url().refine((value) => URL.canParse(value) && checkoutOrigins.has(new URL(value).origin)),
+  redirectUri: z
+    .url()
+    .refine((value) => URL.canParse(value) && checkoutOrigins.has(new URL(value).origin)),
   status: z.object({ statusCode: z.literal("SUCCESS") }),
 });
 const providerOrderSchema = z.object({
@@ -35,7 +40,11 @@ let tokenRequest: Promise<string> | undefined;
 async function fetchToken() {
   const response = await fetch(`${sandboxOrigin}/pl/standard/user/oauth/authorize`, {
     method: "POST",
-    body: new URLSearchParams({ grant_type: "client_credentials", client_id: merchantPosId, client_secret: clientSecret }),
+    body: new URLSearchParams({
+      grant_type: "client_credentials",
+      client_id: merchantPosId,
+      client_secret: clientSecret,
+    }),
     signal: AbortSignal.timeout(5000),
     redirect: "error",
   });
@@ -46,10 +55,14 @@ async function fetchToken() {
 
 async function getToken() {
   if (token && token.expiresAt > Date.now() + 30_000) return token.value;
-  tokenRequest ??= fetchToken().then((issued) => {
-    token = issued;
-    return issued.value;
-  }).finally(() => { tokenRequest = undefined; });
+  tokenRequest ??= fetchToken()
+    .then((issued) => {
+      token = issued;
+      return issued.value;
+    })
+    .finally(() => {
+      tokenRequest = undefined;
+    });
   return tokenRequest;
 }
 
@@ -66,7 +79,7 @@ async function payuRequest(path: string, options: { method?: string; body?: obje
     if (!response.ok && !(options.method === "POST" && response.status === 302)) {
       throw new Error(`PayU orders API returned HTTP ${response.status}`);
     }
-    return await response.json() as unknown;
+    return (await response.json()) as unknown;
   } catch (error) {
     logFailure("PayU sandbox request failed", error);
     throw providerError();
@@ -106,33 +119,56 @@ export async function createPayuCheckout(orderId: string, userId: string, custom
 
   // Only the winning, persisted checkout URL can be opened by the customer.
   const active = { ...owner, status: "AWAITING_PAYMENT", createdAt: { $gt: reservationCutoff() } };
-  const updated = await Order.findOneAndUpdate({ ...active, "payuCheckout.orderId": null }, {
-    $set: { payuCheckout: { orderId: checkout.data.orderId, externalOrderId, redirectUrl: checkout.data.redirectUri } },
-  }, { new: true }).select("+payuCheckout.redirectUrl");
+  const updated = await Order.findOneAndUpdate(
+    { ...active, "payuCheckout.orderId": null },
+    {
+      $set: {
+        payuCheckout: {
+          orderId: checkout.data.orderId,
+          externalOrderId,
+          redirectUrl: checkout.data.redirectUri,
+        },
+      },
+    },
+    { new: true },
+  ).select("+payuCheckout.redirectUrl");
   if (updated) return { redirectUrl: checkout.data.redirectUri };
   const current = await Order.findOne(active).select("+payuCheckout.redirectUrl");
-  if (!current?.payuCheckout?.redirectUrl) throw new HttpError(409, "The order is no longer awaiting payment");
+  if (!current?.payuCheckout?.redirectUrl)
+    throw new HttpError(409, "The order is no longer awaiting payment");
   return { redirectUrl: current.payuCheckout.redirectUrl };
 }
 
 async function readPayuStatus(order: StoredOrder, payuOrderId: string) {
-  const result = z.object({ orders: z.array(providerOrderSchema).length(1) })
+  const result = z
+    .object({ orders: z.array(providerOrderSchema).length(1) })
     .safeParse(await payuRequest(`/${encodeURIComponent(payuOrderId)}`));
   const remote = result.success ? result.data.orders[0] : undefined;
-  if (remote?.orderId !== payuOrderId || remote.extOrderId !== order.payuCheckout?.externalOrderId ||
-    remote.merchantPosId !== merchantPosId || remote.totalAmount !== paymentAmount(order) || remote.currencyCode !== order.currency) {
+  if (
+    remote?.orderId !== payuOrderId ||
+    remote.extOrderId !== order.payuCheckout?.externalOrderId ||
+    remote.merchantPosId !== merchantPosId ||
+    remote.totalAmount !== paymentAmount(order) ||
+    remote.currencyCode !== order.currency
+  ) {
     throw providerError();
   }
   return remote.status;
 }
 
 function recordCompletedPayment(order: StoredOrder, payuOrderId: string) {
-  return Order.findOneAndUpdate({
-    _id: order._id, status: "AWAITING_PAYMENT", "payuCheckout.orderId": payuOrderId,
-  }, {
-    $set: { status: "RECEIVED" },
-    $push: { statusHistory: { status: "RECEIVED", changedAt: new Date() } },
-  }, { new: true, runValidators: true });
+  return Order.findOneAndUpdate(
+    {
+      _id: order._id,
+      status: "AWAITING_PAYMENT",
+      "payuCheckout.orderId": payuOrderId,
+    },
+    {
+      $set: { status: "RECEIVED" },
+      $push: { statusHistory: { status: "RECEIVED", changedAt: new Date() } },
+    },
+    { new: true, runValidators: true },
+  );
 }
 
 export async function confirmPayuPayment(orderId: string, userId: string) {
@@ -140,14 +176,22 @@ export async function confirmPayuPayment(orderId: string, userId: string) {
   const order = await Order.findOne(owner);
   if (!order) throw new HttpError(404, "PayU order not found");
   const payuOrderId = order.payuCheckout?.orderId;
-  if (order.status !== "AWAITING_PAYMENT" || !payuOrderId || await readPayuStatus(order, payuOrderId) !== "COMPLETED") {
+  if (
+    order.status !== "AWAITING_PAYMENT" ||
+    !payuOrderId ||
+    (await readPayuStatus(order, payuOrderId)) !== "COMPLETED"
+  ) {
     return { order, changed: false };
   }
   const updated = await recordCompletedPayment(order, payuOrderId);
-  return { order: updated ?? await Order.findOne(owner).orFail(), changed: Boolean(updated) };
+  return { order: updated ?? (await Order.findOne(owner).orFail()), changed: Boolean(updated) };
 }
 
-export async function reconcilePayuReservation(order: StoredOrder, cutoff: Date, payuOrderId: string) {
+export async function reconcilePayuReservation(
+  order: StoredOrder,
+  cutoff: Date,
+  payuOrderId: string,
+) {
   let status = await readPayuStatus(order, payuOrderId);
   if (status !== "COMPLETED" && status !== "CANCELED") {
     let cancellationError: unknown;
@@ -158,7 +202,8 @@ export async function reconcilePayuReservation(order: StoredOrder, cutoff: Date,
       cancellationError = error;
     }
     status = await readPayuStatus(order, payuOrderId);
-    if (cancellationError && status !== "COMPLETED" && status !== "CANCELED") throw cancellationError;
+    if (cancellationError && status !== "COMPLETED" && status !== "CANCELED")
+      throw cancellationError;
   }
   if (status === "COMPLETED") return recordCompletedPayment(order, payuOrderId);
   if (status === "CANCELED") return releaseExpiredReservation(order._id, null, cutoff, payuOrderId);

@@ -20,7 +20,10 @@ export function createEmailVerification() {
   };
 }
 
-export async function sendVerificationEmail(email: string, verification: ReturnType<typeof createEmailVerification>) {
+export async function sendVerificationEmail(
+  email: string,
+  verification: ReturnType<typeof createEmailVerification>,
+) {
   if (!canSendEmail() && process.env.NODE_ENV !== "production") {
     return { verificationToken: verification.token, verificationUrl: verification.url };
   }

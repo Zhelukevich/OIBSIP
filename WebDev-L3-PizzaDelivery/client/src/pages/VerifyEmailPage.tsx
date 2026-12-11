@@ -11,7 +11,11 @@ type RegistrationNotice = {
   returnTo?: string;
 };
 
-export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
+export function VerifyEmailPage({
+  signedIn,
+  hasCart,
+  onRefreshSession,
+}: {
   signedIn: boolean;
   hasCart: boolean;
   onRefreshSession: () => Promise<boolean>;
@@ -19,7 +23,10 @@ export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
   const location = useLocation();
   const navigate = useNavigate();
   const registration = location.state as RegistrationNotice | null;
-  const returnTo = registration?.returnTo === "/checkout" || (!registration?.returnTo && signedIn && hasCart) ? "/checkout" : "/";
+  const returnTo =
+    registration?.returnTo === "/checkout" || (!registration?.returnTo && signedIn && hasCart)
+      ? "/checkout"
+      : "/";
   const token = new URLSearchParams(location.hash.slice(1)).get("token");
   const [verificationUrl, setVerificationUrl] = useState(registration?.verificationUrl);
   const [verified, setVerified] = useState(false);
@@ -35,7 +42,7 @@ export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
         await api.post("/auth/verify-email", { token });
         setVerified(true);
         navigate("/verify-email", { replace: true, state: { returnTo } });
-        if (signedIn && await onRefreshSession()) navigate(returnTo, { replace: true });
+        if (signedIn && (await onRefreshSession())) navigate(returnTo, { replace: true });
       } else {
         const { data } = await api.post<{ verificationUrl?: string }>("/auth/resend-verification");
         setVerificationUrl(data.verificationUrl);
@@ -55,7 +62,11 @@ export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
       backLabel={returnTo === "/checkout" ? "Back to your cart" : "Back to menu"}
     >
       <div className="auth-form">
-        {verified && <p className="text-muted" role="status">Email confirmed. Sign in to continue.</p>}
+        {verified && (
+          <p className="text-muted" role="status">
+            Email confirmed. Sign in to continue.
+          </p>
+        )}
         {!verified && !token && (
           <p className="text-muted" role="status">
             {registration?.deliveryFailed && !sent
@@ -68,18 +79,37 @@ export function VerifyEmailPage({ signedIn, hasCart, onRefreshSession }: {
           </p>
         )}
         {!verified && !token && verificationUrl && (
-          <Link className="action-link justify-self-start" to={verificationUrl} state={{ returnTo }}>Open local verification link</Link>
+          <Link
+            className="action-link justify-self-start"
+            to={verificationUrl}
+            state={{ returnTo }}
+          >
+            Open local verification link
+          </Link>
         )}
-        {error && <p className="auth-request-error" role="alert">{error}</p>}
+        {error && (
+          <p className="auth-request-error" role="alert">
+            {error}
+          </p>
+        )}
         {!verified && (token || signedIn) && (
           <Button onClick={submit} disabled={busy}>
             {token ? "Confirm email" : "Send another verification email"}
           </Button>
         )}
         {token && error && signedIn && (
-          <Link className="action-link justify-self-start" to="/verify-email" state={{ returnTo }} onClick={() => setError("")}>Request a new link</Link>
+          <Link
+            className="action-link justify-self-start"
+            to="/verify-email"
+            state={{ returnTo }}
+            onClick={() => setError("")}
+          >
+            Request a new link
+          </Link>
         )}
-        <ButtonLink variant={verified ? "primary" : "outline"} to="/login" state={{ returnTo }}>Sign in</ButtonLink>
+        <ButtonLink variant={verified ? "primary" : "outline"} to="/login" state={{ returnTo }}>
+          Sign in
+        </ButtonLink>
       </div>
     </AuthLayout>
   );

@@ -10,7 +10,7 @@ export const orderStatuses = [
   "CANCELLED",
 ] as const;
 
-export type OrderStatus = typeof orderStatuses[number];
+export type OrderStatus = (typeof orderStatuses)[number];
 
 const orderSchema = new Schema(
   {

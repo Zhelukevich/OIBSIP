@@ -29,17 +29,23 @@ async function startApi(t) {
   t.after(() => new Promise((resolve) => server.close(resolve)));
   await once(server, "listening");
 
-  return (path, { body, token } = {}) => fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
-    method: body === undefined ? "GET" : "POST",
-    headers: {
-      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  });
+  return (path, { body, token } = {}) =>
+    fetch(`http://127.0.0.1:${server.address().port}/api${path}`, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
 }
 
-const credentials = { name: "Pizza fan", email: "FAN@example.test", password: "a-test-password", role: "admin" };
+const credentials = {
+  name: "Pizza fan",
+  email: "FAN@example.test",
+  password: "a-test-password",
+  role: "admin",
+};
 
 test("registration sends an expiring link that can be used only once, then checkout accepts the same JWT", async (t) => {
   setEnvironment(t, {
@@ -50,16 +56,20 @@ test("registration sends an expiring link that can be used only once, then check
   });
   let account;
   const sent = [];
-  t.mock.method(nodemailer, "createTransport", () => ({ sendMail: async (message) => sent.push(message) }));
+  t.mock.method(nodemailer, "createTransport", () => ({
+    sendMail: async (message) => sent.push(message),
+  }));
   t.mock.method(User, "create", async (fields) => {
     if (account) throw Object.assign(new Error("Duplicate email"), { code: 11000 });
     account = new User(fields);
     return account;
   });
   t.mock.method(User, "updateOne", async (filter, update) => {
-    if (account.emailVerified !== filter.emailVerified ||
-        account.emailVerificationTokenHash !== filter.emailVerificationTokenHash ||
-        !(account.emailVerificationExpires > filter.emailVerificationExpires.$gt)) {
+    if (
+      account.emailVerified !== filter.emailVerified ||
+      account.emailVerificationTokenHash !== filter.emailVerificationTokenHash ||
+      !(account.emailVerificationExpires > filter.emailVerificationExpires.$gt)
+    ) {
       return { modifiedCount: 0 };
     }
     account.set(update.$set);
@@ -67,12 +77,14 @@ test("registration sends an expiring link that can be used only once, then check
     return { modifiedCount: 1 };
   });
   t.mock.method(User, "exists", async (filter) =>
-    account.id === filter._id && account.emailVerified === filter.emailVerified ? { _id: account._id } : null,
+    account.id === filter._id && account.emailVerified === filter.emailVerified
+      ? { _id: account._id }
+      : null,
   );
   t.mock.method(User, "findOne", (filter) => ({
-    select: async () => account.email === filter.email ? account : null,
+    select: async () => (account.email === filter.email ? account : null),
   }));
-  t.mock.method(User, "findById", async (id) => id === account.id ? account : null);
+  t.mock.method(User, "findById", async (id) => (id === account.id ? account : null));
   const request = await startApi(t);
 
   const registration = await request("/auth/register", { body: credentials });
@@ -86,7 +98,10 @@ test("registration sends an expiring link that can be used only once, then check
   assert.equal(link.origin, "https://pizza.example.test");
   assert.equal(link.pathname, "/verify-email");
   const verificationToken = new URLSearchParams(link.hash.slice(1)).get("token");
-  assert.equal(account.emailVerificationTokenHash, createHash("sha256").update(verificationToken).digest("hex"));
+  assert.equal(
+    account.emailVerificationTokenHash,
+    createHash("sha256").update(verificationToken).digest("hex"),
+  );
 
   const login = await request("/auth/login", { body: credentials });
   assert.equal(login.status, 200);
@@ -118,7 +133,11 @@ test("registration sends an expiring link that can be used only once, then check
 });
 
 test("an account can request a new verification link after delivery fails", async (t) => {
-  setEnvironment(t, { NODE_ENV: "production", SMTP_HOST: "smtp.example.test", EMAIL_FROM: "pizza@example.test" });
+  setEnvironment(t, {
+    NODE_ENV: "production",
+    SMTP_HOST: "smtp.example.test",
+    EMAIL_FROM: "pizza@example.test",
+  });
   let account;
   let smtpAvailable = false;
   t.mock.method(nodemailer, "createTransport", () => ({
@@ -143,14 +162,21 @@ test("an account can request a new verification link after delivery fails", asyn
   const oldHash = account.emailVerificationTokenHash;
 
   smtpAvailable = true;
-  const token = jwt.sign({ id: account.id, role: account.role }, process.env.JWT_SECRET || "development-secret");
+  const token = jwt.sign(
+    { id: account.id, role: account.role },
+    process.env.JWT_SECRET || "development-secret",
+  );
   assert.equal((await request("/auth/resend-verification", { body: {} })).status, 401);
   assert.equal((await request("/auth/resend-verification", { body: {}, token })).status, 200);
   assert.notEqual(account.emailVerificationTokenHash, oldHash);
 });
 
 test("only development exposes a verification link when SMTP is absent", async (t) => {
-  setEnvironment(t, { NODE_ENV: "production", SMTP_HOST: undefined, CLIENT_URL: "http://localhost:5173" });
+  setEnvironment(t, {
+    NODE_ENV: "production",
+    SMTP_HOST: undefined,
+    CLIENT_URL: "http://localhost:5173",
+  });
   const create = t.mock.method(User, "create", async (fields) => new User(fields));
   const transport = t.mock.method(nodemailer, "createTransport", () => {
     throw new Error("Unexpected SMTP connection");
@@ -180,7 +206,7 @@ test("administrator email is reserved for seeding and the seeded account can use
     return account;
   });
   t.mock.method(User, "findOne", (filter) => ({
-    select: async () => account?.email === filter.email ? account : null,
+    select: async () => (account?.email === filter.email ? account : null),
   }));
   t.mock.method(User, "exists", async (filter) =>
     account?.email === filter.email && account.role === filter.role ? { _id: account._id } : null,
@@ -188,7 +214,9 @@ test("administrator email is reserved for seeding and the seeded account can use
   t.mock.method(Inventory, "find", () => ({ sort: async () => [] }));
   const request = await startApi(t);
 
-  const registration = await request("/auth/register", { body: { ...credentials, email: email.toUpperCase() } });
+  const registration = await request("/auth/register", {
+    body: { ...credentials, email: email.toUpperCase() },
+  });
   assert.equal(registration.status, 409);
   assert.equal(create.mock.callCount(), 0);
 
@@ -198,9 +226,14 @@ test("administrator email is reserved for seeding and the seeded account can use
   assert.equal(create.mock.callCount(), 2);
   assert.equal(account.passwordHash, initialHash);
 
-  assert.equal((await request("/auth/login", { body: { email, password: credentials.password } })).status, 401);
+  assert.equal(
+    (await request("/auth/login", { body: { email, password: credentials.password } })).status,
+    401,
+  );
   assert.equal((await request("/auth/login", { body: { email, password } })).status, 200);
-  const login = await request("/auth/admin/login", { body: { email: email.toUpperCase(), password } });
+  const login = await request("/auth/admin/login", {
+    body: { email: email.toUpperCase(), password },
+  });
   assert.equal(login.status, 200);
   const { token, user } = await login.json();
   assert.equal(user.role, "admin");
@@ -217,8 +250,11 @@ test("seeding cannot take over an existing customer email", async (t) => {
   const create = t.mock.method(User, "create");
   t.mock.method(User, "findOne", () => ({ select: async () => account }));
 
-  await assert.rejects(seedAdministrator, (error) =>
-    error instanceof ConfigurationError && error.message.includes("ADMIN_EMAIL belongs to a customer account"),
+  await assert.rejects(
+    seedAdministrator,
+    (error) =>
+      error instanceof ConfigurationError &&
+      error.message.includes("ADMIN_EMAIL belongs to a customer account"),
   );
   assert.equal(create.mock.callCount(), 0);
   assert.equal(account.role, "user");

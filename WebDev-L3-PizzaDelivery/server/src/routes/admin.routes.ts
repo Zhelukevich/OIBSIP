@@ -25,40 +25,59 @@ const statusSchema = z.object({ status: z.enum(orderStatuses) });
 export const adminRouter = Router();
 adminRouter.use(requireAuth, requireAdmin);
 
-adminRouter.get("/inventory", asyncHandler(async (_request, response) => {
-  const items = await Inventory.find().sort({ type: 1, name: 1 });
-  response.json({ items });
-}));
+adminRouter.get(
+  "/inventory",
+  asyncHandler(async (_request, response) => {
+    const items = await Inventory.find().sort({ type: 1, name: 1 });
+    response.json({ items });
+  }),
+);
 
-adminRouter.patch("/inventory/:id", asyncHandler(async (request, response) => {
-  const id = objectIdSchema.safeParse(request.params.id);
-  if (!id.success) throw new HttpError(400, "Invalid inventory item ID");
-  const parsed = updateInventorySchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Invalid inventory update", parsed.error.flatten());
-  const item = await Inventory.findByIdAndUpdate(id.data, parsed.data, { new: true, runValidators: true });
-  if (!item) throw new HttpError(404, "Inventory item not found");
-  response.json({ item });
-}));
+adminRouter.patch(
+  "/inventory/:id",
+  asyncHandler(async (request, response) => {
+    const id = objectIdSchema.safeParse(request.params.id);
+    if (!id.success) throw new HttpError(400, "Invalid inventory item ID");
+    const parsed = updateInventorySchema.safeParse(request.body);
+    if (!parsed.success)
+      throw new HttpError(400, "Invalid inventory update", parsed.error.flatten());
+    const item = await Inventory.findByIdAndUpdate(id.data, parsed.data, {
+      new: true,
+      runValidators: true,
+    });
+    if (!item) throw new HttpError(404, "Inventory item not found");
+    response.json({ item });
+  }),
+);
 
-adminRouter.post("/inventory", asyncHandler(async (request, response) => {
-  const parsed = createInventorySchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Invalid inventory item", parsed.error.flatten());
-  const item = await Inventory.create(parsed.data);
-  response.status(201).json({ item });
-}));
+adminRouter.post(
+  "/inventory",
+  asyncHandler(async (request, response) => {
+    const parsed = createInventorySchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Invalid inventory item", parsed.error.flatten());
+    const item = await Inventory.create(parsed.data);
+    response.status(201).json({ item });
+  }),
+);
 
-adminRouter.get("/orders", asyncHandler(async (_request, response) => {
-  const orders = await Order.find().populate("user", "name email").sort({ createdAt: -1 });
-  response.json({ orders });
-}));
+adminRouter.get(
+  "/orders",
+  asyncHandler(async (_request, response) => {
+    const orders = await Order.find().populate("user", "name email").sort({ createdAt: -1 });
+    response.json({ orders });
+  }),
+);
 
-adminRouter.patch("/orders/:id/status", asyncHandler(async (request, response) => {
-  const id = objectIdSchema.safeParse(request.params.id);
-  if (!id.success) throw new HttpError(400, "Invalid order ID");
-  const parsed = statusSchema.safeParse(request.body);
-  if (!parsed.success) throw new HttpError(400, "Invalid order status");
+adminRouter.patch(
+  "/orders/:id/status",
+  asyncHandler(async (request, response) => {
+    const id = objectIdSchema.safeParse(request.params.id);
+    if (!id.success) throw new HttpError(400, "Invalid order ID");
+    const parsed = statusSchema.safeParse(request.body);
+    if (!parsed.success) throw new HttpError(400, "Invalid order status");
 
-  const order = await changeOrderStatus(id.data, parsed.data.status);
-  publishOrderStatus(request.app, order);
-  response.json({ order });
-}));
+    const order = await changeOrderStatus(id.data, parsed.data.status);
+    publishOrderStatus(request.app, order);
+    response.json({ order });
+  }),
+);

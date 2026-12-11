@@ -1,6 +1,12 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "../src/services/api";
-import { openPayment, openPayuPayment, verifyPayment, verifyPayuPayment, type PaymentResponse } from "../src/services/payments";
+import {
+  openPayment,
+  openPayuPayment,
+  verifyPayment,
+  verifyPayuPayment,
+  type PaymentResponse,
+} from "../src/services/payments";
 
 const payment: PaymentResponse = {
   razorpay_payment_id: "payment-id",
@@ -19,7 +25,8 @@ describe("payment checkout", () => {
     const assign = vi.fn();
     vi.stubGlobal("window", { location: { assign } });
     const order = { _id: "order-id", status: "RECEIVED" };
-    const post = vi.spyOn(api, "post")
+    const post = vi
+      .spyOn(api, "post")
       .mockResolvedValueOnce({ data: { redirectUrl } })
       .mockResolvedValueOnce({ data: { order } });
     const signal = new AbortController().signal;
@@ -32,32 +39,35 @@ describe("payment checkout", () => {
       ["/payments/payu/verify", { orderId: "order-id" }, { signal }],
     ]);
   });
-  it.each(["success", "dismissal"] as const)("waits for checkout %s before settling", async (outcome) => {
-    type Options = ConstructorParameters<NonNullable<Window["Razorpay"]>>[0];
-    const open = vi.fn();
-    let options: Options | undefined;
-    vi.stubGlobal("window", {
-      Razorpay: class {
-        constructor(checkoutOptions: Options) {
-          options = checkoutOptions;
-        }
-        open = open;
-      },
-    });
-    vi.spyOn(api, "post").mockResolvedValue({
-      data: { keyId: "key", paymentOrderId: "checkout-id", amount: 1000, currency: "USD" },
-    });
+  it.each(["success", "dismissal"] as const)(
+    "waits for checkout %s before settling",
+    async (outcome) => {
+      type Options = ConstructorParameters<NonNullable<Window["Razorpay"]>>[0];
+      const open = vi.fn();
+      let options: Options | undefined;
+      vi.stubGlobal("window", {
+        Razorpay: class {
+          constructor(checkoutOptions: Options) {
+            options = checkoutOptions;
+          }
+          open = open;
+        },
+      });
+      vi.spyOn(api, "post").mockResolvedValue({
+        data: { keyId: "key", paymentOrderId: "checkout-id", amount: 1000, currency: "USD" },
+      });
 
-    const onSettled = vi.fn();
-    const result = openPayment("order-id", new AbortController().signal).then(onSettled);
-    await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
-    expect(onSettled).not.toHaveBeenCalled();
+      const onSettled = vi.fn();
+      const result = openPayment("order-id", new AbortController().signal).then(onSettled);
+      await vi.waitFor(() => expect(open).toHaveBeenCalledOnce());
+      expect(onSettled).not.toHaveBeenCalled();
 
-    if (outcome === "success") options?.handler(payment);
-    options?.modal.ondismiss();
-    await result;
-    expect(onSettled).toHaveBeenCalledWith(outcome === "success" ? payment : null);
-  });
+      if (outcome === "success") options?.handler(payment);
+      options?.modal.ondismiss();
+      await result;
+      expect(onSettled).toHaveBeenCalledWith(outcome === "success" ? payment : null);
+    },
+  );
 
   it("lets the tracking page handle a rejected verification", async () => {
     const error = new Error("Verification unavailable");

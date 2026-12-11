@@ -31,7 +31,9 @@ export function startReservationJob(app: Application) {
   function run() {
     running ??= expireReservations()
       .catch((error: unknown) => logFailure("Reservation expiry failed", error))
-      .finally(() => { running = undefined; });
+      .finally(() => {
+        running = undefined;
+      });
   }
 
   const task = cron.schedule("* * * * *", run);

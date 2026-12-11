@@ -1,6 +1,7 @@
 const developmentSecret = "development-secret";
 const developmentClientUrl = "http://localhost:5173";
-const developmentMongoUri = "mongodb://127.0.0.1:27017/pizza-delivery?replicaSet=rs0&directConnection=true";
+const developmentMongoUri =
+  "mongodb://127.0.0.1:27017/pizza-delivery?replicaSet=rs0&directConnection=true";
 
 export class ConfigurationError extends Error {}
 
@@ -18,7 +19,10 @@ export function getAdminEmail() {
 
 export function getJwtSecret() {
   const secret = process.env.JWT_SECRET;
-  if (process.env.NODE_ENV === "production" && (!secret?.trim() || secret.trim() === developmentSecret)) {
+  if (
+    process.env.NODE_ENV === "production" &&
+    (!secret?.trim() || secret.trim() === developmentSecret)
+  ) {
     throw new ConfigurationError("Configure JWT_SECRET before starting in production");
   }
   return secret || developmentSecret;
@@ -40,9 +44,18 @@ export function getServerConfig() {
   }
   const clientUrlValue = getClientUrl();
   const clientUrl = URL.canParse(clientUrlValue) ? new URL(clientUrlValue) : null;
-  if (!clientUrl || !["http:", "https:"].includes(clientUrl.protocol) ||
-    clientUrl.username || clientUrl.password || clientUrl.pathname !== "/" || clientUrl.search || clientUrl.hash) {
-    throw new ConfigurationError("CLIENT_URL must be an HTTP or HTTPS origin without a path, query, or fragment");
+  if (
+    !clientUrl ||
+    !["http:", "https:"].includes(clientUrl.protocol) ||
+    clientUrl.username ||
+    clientUrl.password ||
+    clientUrl.pathname !== "/" ||
+    clientUrl.search ||
+    clientUrl.hash
+  ) {
+    throw new ConfigurationError(
+      "CLIENT_URL must be an HTTP or HTTPS origin without a path, query, or fragment",
+    );
   }
 
   const mongoUri = process.env.MONGODB_URI?.trim();
@@ -50,7 +63,9 @@ export function getServerConfig() {
     throw new ConfigurationError("Configure MONGODB_URI before starting in production");
   }
   if (mongoUri && !/^mongodb(?:\+srv)?:\/\//.test(mongoUri)) {
-    throw new ConfigurationError("MONGODB_URI must be a MongoDB connection string starting with mongodb:// or mongodb+srv://");
+    throw new ConfigurationError(
+      "MONGODB_URI must be a MongoDB connection string starting with mongodb:// or mongodb+srv://",
+    );
   }
 
   return {
