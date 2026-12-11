@@ -1,0 +1,11 @@
+{
+  "servers": {
+    "harness": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "D:/Harness-MCP-Server/dist/server.mjs"
+      ]
+    }
+  }
+}

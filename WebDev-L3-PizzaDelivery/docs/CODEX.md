@@ -4,6 +4,8 @@ Open `WebDev-L3-PizzaDelivery/` as the workspace and trust the checkout in Codex
 
 The project config provides Playwright for browser checks and Context7 for library documentation. Refero uses `REFERO_MCP_TOKEN` from the local environment when design research is needed.
 
+Harness MCP uses a local external server entry point. Follow the [harness guide](HARNESS.md) for prerequisites, connection checks, the four installed skills, stack confirmation, plan approval, and evaluation. Use the [task contract template](TASK_CONTRACT.md) for acceptance criteria and evidence. Start a new session to discover newly installed skills.
+
 ## Agent profiles
 
 Start a new Codex session from the trusted workspace root after updating the project configuration. Use GPT-6.1 Sol for the main agent and all subagents, with Low or Medium reasoning. The default is Low. Select Medium for complex planning, implementation, debugging, or a critical review.

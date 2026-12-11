@@ -45,6 +45,8 @@ Read the skill for the affected behavior before editing or reviewing. Trace chan
 
 Use the [development workflow](docs/DEVELOPMENT.md) for acceptance criteria, verification, and review. Use the [Codex guide](docs/CODEX.md) for workspace setup and agent profiles.
 
+For harness setup or maintenance, use [harness-bootstrap](.agents/skills/harness-bootstrap/SKILL.md) and the [harness guide](docs/HARNESS.md). Reuse confirmed stack and approved scope within the current session; obtain explicit approval before changing either. Define bounded work with the [task contract](docs/TASK_CONTRACT.md) and request independent [harness-evaluator](.agents/skills/harness-evaluator/SKILL.md) review after harness changes.
+
 Read [PROGRESS.md](PROGRESS.md) when starting work. Before handing off unfinished work or ending a session, update its task, completed work, remaining work, blockers, and verification evidence. Record the base commit and distinguish checks on the current working tree from historical results. Never include credentials. Record lasting technical decisions and their rationale in [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ### Plan, implement, review, and fix

@@ -18,3 +18,7 @@ url = "https://mcp.context7.com/mcp"
 enabled = true
 url = "https://api.refero.design/mcp"
 bearer_token_env_var = "REFERO_MCP_TOKEN"
+
+[mcp_servers.harness]
+command = "node"
+args = ['D:\Harness-MCP-Server\dist\server.mjs']
