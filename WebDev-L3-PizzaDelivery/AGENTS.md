@@ -34,6 +34,39 @@ Name server tests `*.test.js`, client tests `*.test.ts` or `*.test.tsx`, and bro
 
 Recent history favors `feat:`, `refactor:`, `docs:`, and `test:` prefixes. Use concise, imperative subjects. Pull requests should explain behavior changes, link relevant issues, report validation results, and include screenshots for visible UI changes.
 
+## Task Tracking
+
+The primary agent owns task tracking; do not create a dedicated tracking subagent.
+
+- Use [docs/BACKLOG.md](docs/BACKLOG.md) for future work,
+  [docs/TODO.md](docs/TODO.md) for selected, in-progress, review, and blocked work,
+  and [docs/DONE.md](docs/DONE.md) for completed tasks. Keep each task card and its
+  index row in exactly one of these files; references elsewhere are allowed.
+- When resuming work, read TODO and the relevant task materials first, then compare
+  recorded progress with the current code and Git state. An existing TODO entry does
+  not itself authorize work. Select the next backlog task automatically only when
+  the user explicitly delegates task selection.
+- At the start of authorized implementation, move the task card and index row from
+  BACKLOG to TODO, preserving its ID, criteria, dependencies, progress, and evidence.
+  Update its status and date. Plan mode must not change task state.
+- Preserve existing task IDs. For new tasks without an established area prefix,
+  allocate the next unused TASK-NNN across all three files; never reuse an ID.
+- Before ending a work session, update the active card with completed steps,
+  remaining work, a concrete next step, blockers and unblock conditions, and check
+  results including failures, skipped checks, and unverified scenarios. Keep blocked
+  or incompletely verified work in TODO; explicitly deferred work returns to BACKLOG
+  with its progress and return condition preserved. Rejected work stays in BACKLOG
+  with its reason and must not be checked off as completed.
+- Complete a task only after its acceptance criteria and required checks pass and,
+  for code changes, the independent review below is complete. Mark it [x], move its
+  card and index row to the top of DONE, and record its completion date, outcome,
+  and validation evidence. Remove it from TODO. Documentation-only changes retain
+  the existing exemption from automatic code review.
+- In the same change, update links to moved cards throughout the repository and
+  keep indexes consistent with their cards. Do not commit unless asked. Keep
+  ROADMAP focused on stages and priorities and REQUIREMENTS on product requirements;
+  do not duplicate task status lists there. CHANGELOG, if introduced, records releases.
+
 ## Automatic Code Review
 
 After completing code changes for a task, before the final response, delegate one independent review to the project `reviewer` agent. Review once per completed task, not after each intermediate file save. Explicit code-review requests use the same agent. Documentation-only changes do not require automatic review.
