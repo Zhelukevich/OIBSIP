@@ -14,3 +14,28 @@ startup_timeout_sec = 60
 [mcp_servers.github]
 url = "https://api.githubcopilot.com/mcp/"
 bearer_token_env_var = "GITHUB_PAT_TOKEN"
+
+[[hooks.SessionStart]]
+matcher = "startup|resume|clear|compact|fork"
+
+[[hooks.SessionStart.hooks]]
+type = "command"
+command = """node -e "const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'.codex/hooks/run.mjs'))){const up=p.dirname(d);if(up===d)throw Error('Project hooks not found');d=up;}import(require('url').pathToFileURL(p.join(d,'.codex/hooks/run.mjs')).href)" SessionStart"""
+timeout = 15
+statusMessage = "Checking project toolchain"
+
+[[hooks.PostToolUse]]
+matcher = "^(apply_patch|Bash)$"
+
+[[hooks.PostToolUse.hooks]]
+type = "command"
+command = """node -e "const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'.codex/hooks/run.mjs'))){const up=p.dirname(d);if(up===d)throw Error('Project hooks not found');d=up;}import(require('url').pathToFileURL(p.join(d,'.codex/hooks/run.mjs')).href)" PostToolUse"""
+timeout = 60
+statusMessage = "Checking changed files"
+
+[[hooks.Stop]]
+
+[[hooks.Stop.hooks]]
+type = "command"
+command = """node -e "const fs=require('fs'),p=require('path');let d=process.cwd();while(!fs.existsSync(p.join(d,'.codex/hooks/run.mjs'))){const up=p.dirname(d);if(up===d)throw Error('Project hooks not found');d=up;}import(require('url').pathToFileURL(p.join(d,'.codex/hooks/run.mjs')).href)" Stop"""
+timeout = 3
