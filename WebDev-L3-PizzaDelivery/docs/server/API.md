@@ -1,6 +1,7 @@
 # API Pizza Delivery
 
 Справочник описывает HTTP API и события Socket.IO текущей реализации.
+Правила совместной работы приложений приведены в [контрактах client/server](../CONTRACTS.md).
 Связанные документы: [архитектура сервера](ARCHITECTURE.md) и
 [архитектура клиента](../client/ARCHITECTURE.md).
 

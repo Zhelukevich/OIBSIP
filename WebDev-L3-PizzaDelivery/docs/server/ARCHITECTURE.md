@@ -5,6 +5,7 @@ Mongoose работает с MongoDB, Socket.IO доставляет событ�
 workspace `server` и компилируется в `server/dist` как ES modules.
 Архитектура клиента описана в [соседнем документе](../client/ARCHITECTURE.md).
 HTTP-контракты и события Socket.IO описаны в [справочнике API](API.md).
+Использование этих контрактов клиентом описано в [контрактах client/server](../CONTRACTS.md).
 
 ## Общая схема
 
