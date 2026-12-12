@@ -44,6 +44,14 @@ The primary agent evaluates findings and fixes confirmed defects within the auth
 
 If the custom agent is not available in the current client, delegate to one general agent with the reviewer instructions and skill. If delegation is unavailable, perform the same review in the primary agent and disclose the fallback. Review instructions do not grant additional execution permissions or authorize external writes.
 
+## Project Subagents
+
+See [.codex/agents/README.md](.codex/agents/README.md) for available roles and
+delegation examples. The primary agent owns task assignment, integration, and
+the automatic review above. Give editing agents explicit file/module ownership;
+they share the workspace and must preserve and accommodate others' changes.
+Delegated agents must not spawn further agents or trigger recursive reviews.
+
 ## Security & Configuration
 
 Use the root `.env.*.example` files as templates for server configuration. Match the MongoDB URI to the Compose port (27018). Keep credentials and local environment files out of commits, and use a separate database for tests.
