@@ -1,15 +1,17 @@
 import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
+import { isolatedTestUri, newE2eDatabaseName } from "../server/scripts/test-database.mjs";
 
-const mongoUri = process.env.TEST_MONGODB_URI;
-if (!mongoUri) {
-  throw new Error("Set TEST_MONGODB_URI to a local test database on a MongoDB replica set.");
-}
+const database = process.env.PIZZA_E2E_DATABASE ?? newE2eDatabaseName();
+const mongoUri = isolatedTestUri(process.env.TEST_MONGODB_URI, database);
+process.env.PIZZA_E2E_DATABASE = database;
+process.env.PIZZA_E2E_MONGODB_URI = mongoUri;
 
 const origin = "http://127.0.0.1:4173";
 
 export default defineConfig({
   testDir: "./e2e",
+  globalTeardown: "../server/scripts/e2e-teardown.mjs",
   testMatch: "**/*.e2e.ts",
   forbidOnly: Boolean(process.env.CI),
   workers: process.env.CI ? 1 : undefined,

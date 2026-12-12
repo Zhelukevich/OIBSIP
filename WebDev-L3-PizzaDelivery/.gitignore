@@ -8,6 +8,7 @@ build/
 .env.local
 .env.*.local
 coverage/
+.validation/
 /client/test-results/
 /client/playwright-report/
 *.log

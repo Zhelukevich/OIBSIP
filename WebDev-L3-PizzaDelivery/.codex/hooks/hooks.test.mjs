@@ -121,6 +121,17 @@ test("Node range accepts 22.13+ and rejects other majors and older minors", () =
   }
 });
 
+test("PostToolUse matcher includes the shell tools used by current clients", async () => {
+  const config = await readFile(join(repository, ".codex/config.toml"), "utf8");
+  const matcher = /\[\[hooks.PostToolUse\]\]\s+matcher = "([^"]+)"/.exec(config)?.[1];
+  assert.ok(matcher);
+  const pattern = new RegExp(matcher);
+  for (const name of ["apply_patch", "Bash", "exec_command", "functions.exec", "functions.apply_patch", "functions.exec_command"]) {
+    assert.ok(pattern.test(name), name);
+  }
+  assert.equal(pattern.test("unrelated_tool"), false);
+});
+
 test("format and lint failures are reported without changing files, then cached", async (t) => {
   const { root, event, cache } = await fixture(t);
   const file = join(root, "bad file.js");

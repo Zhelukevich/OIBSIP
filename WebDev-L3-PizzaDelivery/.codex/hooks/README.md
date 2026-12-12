@@ -7,7 +7,7 @@ from `.codex/config.toml` and `package.json` and stay inside that directory, eve
 when the Git repository contains multiple projects.
 
 - `SessionStart`: warn about an incompatible Node/npm version or missing dependencies.
-- `PostToolUse` (`apply_patch` and `Bash`): check changed tracked files, staged files,
+- `PostToolUse` (`apply_patch`, `Bash`, `exec_command`, and namespaced `functions` calls): check changed tracked files, staged files,
   and new non-ignored files with the installed Prettier and ESLint. Existing user
   changes are included. Files are never rewritten. Plan mode skips this check.
 - `Stop`: play a short sound on Windows; other platforms return an empty JSON object.

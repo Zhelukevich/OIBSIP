@@ -8,7 +8,7 @@
     "start": "node dist/server.js --production",
     "build": "tsc",
     "typecheck": "tsc --pretty false",
-    "test": "tsc && node --test \"tests/**/*.test.js\""
+    "test": "tsc && node --test --test-timeout=60000 \"tests/unit/*.test.js\" \"tests/integration/*.test.js\""
   },
   "dependencies": {
     "bcryptjs": "^2.4.3",
@@ -16,9 +16,9 @@
     "dotenv": "^16.4.7",
     "express": "^4.21.2",
     "jsonwebtoken": "^9.0.2",
-    "mongoose": "^8.9.5",
-    "node-cron": "^3.0.3",
-    "nodemailer": "^6.9.16",
+    "mongoose": "^9.13.4",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^10.6.6",
     "razorpay": "^2.9.5",
     "socket.io": "^4.8.4",
     "zod": "^4.6.7"
@@ -29,8 +29,6 @@
     "@types/express": "^5.0.0",
     "@types/jsonwebtoken": "^9.0.10",
     "@types/node": "^22.10.5",
-    "@types/node-cron": "^3.0.11",
-    "@types/nodemailer": "^6.4.17",
     "tsx": "^4.19.2",
     "typescript": "7.0.2"
   }

@@ -12,7 +12,9 @@ for (const transport of ["socket", "polling"]) {
     request,
   }) => {
     test.setTimeout(45_000);
-    const connection = await mongoose.createConnection(process.env.TEST_MONGODB_URI).asPromise();
+    const connection = await mongoose
+      .createConnection(process.env.PIZZA_E2E_MONGODB_URI, { serverSelectionTimeoutMS: 5000 })
+      .asPromise();
     const email = `checkout-${randomUUID()}@example.test`;
     const password = randomUUID();
     const userId = new mongoose.Types.ObjectId();

@@ -25,7 +25,7 @@ timeout = 15
 statusMessage = "Checking project toolchain"
 
 [[hooks.PostToolUse]]
-matcher = "^(apply_patch|Bash)$"
+matcher = "^(apply_patch|Bash|exec_command|functions[.]exec|functions[.]apply_patch|functions[.]exec_command)$"
 
 [[hooks.PostToolUse.hooks]]
 type = "command"

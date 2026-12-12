@@ -13,7 +13,7 @@ export function startLowStockJob() {
       });
   });
   return async function stop() {
-    task.stop();
+    await task.destroy();
     await running;
   };
 }

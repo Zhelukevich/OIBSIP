@@ -174,7 +174,8 @@ You MUST complete each phase before proceeding to the next.
    - Automated test if possible
    - One-off test script if no framework
    - MUST have before fixing
-   - Use the `superpowers:test-driven-development` skill for writing proper failing tests
+   - Write a regression test that fails for the observed defect, then verify the fix.
+   - Use isolated test resources; respect user restrictions on fault injection.
 
 2. **Implement Single Fix**
    - Address the root cause identified
@@ -186,7 +187,9 @@ You MUST complete each phase before proceeding to the next.
    - Test passes now?
    - No other tests broken?
    - Issue actually resolved?
-   - Use the `superpowers:verification-before-completion` skill before claiming success
+   - Before claiming success, run the reproducer and relevant project checks.
+   - Record actual commands, exit codes, skipped checks, and remaining uncertainty.
+   - Follow AGENTS.md for the primary agent's independent review and task completion.
 
 4. **If Fix Doesn't Work**
    - STOP

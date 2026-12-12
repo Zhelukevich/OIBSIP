@@ -33,6 +33,11 @@ const orderSchema = new Schema(
     ],
     razorpayOrderId: { type: String },
     razorpayPaymentId: { type: String },
+    reservationRecovery: {
+      attempts: { type: Number, default: 0 },
+      nextAttemptAt: Date,
+      lastFailureAt: Date,
+    },
     payuCheckout: {
       orderId: String,
       externalOrderId: String,

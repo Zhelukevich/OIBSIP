@@ -1,4 +1,4 @@
-import { spawnSync } from "node:child_process";
+import { checkScripts, verify } from "./verification.mjs";
 
 if (!process.env.TEST_MONGODB_URI?.trim()) {
   console.error(
@@ -7,16 +7,4 @@ if (!process.env.TEST_MONGODB_URI?.trim()) {
   process.exit(1);
 }
 
-// Invoke npm through Node so this also works with npm.cmd on Windows without a shell.
-for (const script of ["check", "test:e2e"]) {
-  const result = spawnSync(process.execPath, [process.env.npm_execpath, "run", script], {
-    stdio: "inherit",
-    env: process.env,
-  });
-  if (result.error) {
-    console.error(result.error.message);
-  }
-  if (result.status !== 0) {
-    process.exit(result.status ?? 1);
-  }
-}
+process.exitCode = await verify([...checkScripts, "test:e2e"], "check-full");

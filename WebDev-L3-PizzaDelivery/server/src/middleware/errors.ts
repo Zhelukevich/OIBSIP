@@ -21,7 +21,18 @@ export function isDuplicateKey(error: unknown) {
 }
 
 export function logFailure(message: string, error: unknown) {
-  console.error(message, { errorType: error instanceof Error ? error.name : typeof error });
+  // Keep diagnostics useful without logging provider bodies, credentials or email tokens.
+  const details: Record<string, unknown> = {
+    errorType: error instanceof Error ? error.name : typeof error,
+  };
+  if (error instanceof HttpError) details.status = error.status;
+  if (typeof error === "object" && error !== null && "code" in error) {
+    if (typeof error.code === "number") details.code = error.code;
+    else if (typeof error.code === "string" && /^E[A-Z_]{1,30}$/.test(error.code)) {
+      details.code = error.code;
+    }
+  }
+  console.error(message, details);
 }
 
 export const handleError: ErrorRequestHandler = (error: unknown, request, response, next) => {

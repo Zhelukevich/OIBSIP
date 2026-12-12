@@ -91,7 +91,7 @@ function paymentAmount(order: StoredOrder) {
 }
 
 export async function createPayuCheckout(orderId: string, userId: string, customerIp: string) {
-  const owner = { _id: orderId, user: userId, currency: "PLN" };
+  const owner = { _id: orderId, user: userId, currency: "PLN" as const };
   const order = await Order.findOne(owner).select("+payuCheckout.redirectUrl");
   if (!order) throw new HttpError(404, "PayU order not found");
   const expiresAt = reservationExpiresAt(order.createdAt);
@@ -118,7 +118,11 @@ export async function createPayuCheckout(orderId: string, userId: string, custom
   if (!checkout.success) throw providerError();
 
   // Only the winning, persisted checkout URL can be opened by the customer.
-  const active = { ...owner, status: "AWAITING_PAYMENT", createdAt: { $gt: reservationCutoff() } };
+  const active = {
+    ...owner,
+    status: "AWAITING_PAYMENT" as const,
+    createdAt: { $gt: reservationCutoff() },
+  };
   const updated = await Order.findOneAndUpdate(
     { ...active, "payuCheckout.orderId": null },
     {
@@ -172,7 +176,7 @@ function recordCompletedPayment(order: StoredOrder, payuOrderId: string) {
 }
 
 export async function confirmPayuPayment(orderId: string, userId: string) {
-  const owner = { _id: orderId, user: userId, currency: "PLN" };
+  const owner = { _id: orderId, user: userId, currency: "PLN" as const };
   const order = await Order.findOne(owner);
   if (!order) throw new HttpError(404, "PayU order not found");
   const payuOrderId = order.payuCheckout?.orderId;
