@@ -37,3 +37,7 @@ Recent history favors `feat:`, `refactor:`, `docs:`, and `test:` prefixes. Use c
 ## Security & Configuration
 
 Use the root `.env.*.example` files as templates for server configuration. Match the MongoDB URI to the Compose port (27018). Keep credentials and local environment files out of commits, and use a separate database for tests.
+
+## MCP Tools
+
+See [MCP setup](docs/MCP.md) for project-scoped Codex connections. Use GitHub for PRs/issues/CI, Context7 for dependency documentation, Chrome DevTools for browser diagnostics, and Playwright for UI exploration. Keep credentials outside tracked files. Connection checks must not create orders, payments, issues, or PRs.
