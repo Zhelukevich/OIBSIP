@@ -34,6 +34,16 @@ Name server tests `*.test.js`, client tests `*.test.ts` or `*.test.tsx`, and bro
 
 Recent history favors `feat:`, `refactor:`, `docs:`, and `test:` prefixes. Use concise, imperative subjects. Pull requests should explain behavior changes, link relevant issues, report validation results, and include screenshots for visible UI changes.
 
+## Automatic Code Review
+
+After completing code changes for a task, before the final response, delegate one independent review to the project `reviewer` agent. Review once per completed task, not after each intermediate file save. Explicit code-review requests use the same agent. Documentation-only changes do not require automatic review.
+
+Give the reviewer the task goal, acceptance criteria, changed files, the relevant diff or baseline, and validation results. Identify pre-existing user changes so they are not attributed to the task. Include new untracked source files when relevant. The reviewer follows `.agents/skills/pizza-code-review/SKILL.md`, reports findings, and does not edit files or delegate further.
+
+The primary agent evaluates findings and fixes confirmed defects within the authorized task. If fixes are made, request one follow-up review of those fixes. Stop after these two review passes and disclose any remaining findings or validation limits in the final response. A review-only request does not authorize fixes.
+
+If the custom agent is not available in the current client, delegate to one general agent with the reviewer instructions and skill. If delegation is unavailable, perform the same review in the primary agent and disclose the fallback. Review instructions do not grant additional execution permissions or authorize external writes.
+
 ## Security & Configuration
 
 Use the root `.env.*.example` files as templates for server configuration. Match the MongoDB URI to the Compose port (27018). Keep credentials and local environment files out of commits, and use a separate database for tests.
